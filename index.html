@@ -173,6 +173,24 @@ h2.sec .sp{flex:1}
 .plangrid .pc{height:44px;border-radius:12px;border:2px solid var(--line);background:var(--surface2);font-size:20px}
 .plangrid .pc.on{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 30%,var(--surface))}
 .plangrid .pr{height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);font-size:13px;font-weight:800;color:var(--muted)}
+.crow{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 12px;border-top:1px solid var(--line);text-align:left}
+.crow:first-child{border-top:0}
+.crow .x{font-size:26px;width:34px;text-align:center;flex:0 0 auto}
+.crow .t{flex:1;min-width:0}
+.crow .t b{display:block;font-size:17px}
+.crow .t small{display:block;color:var(--muted);font-weight:700;font-size:13px}
+.crow .who{display:flex;gap:2px;flex:0 0 auto}
+.crow.paused{opacity:.55}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.cblock{display:flex;align-items:stretch;background:var(--surface2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cmain{flex:1;display:flex;align-items:center;gap:10px;padding:10px;text-align:left;font-weight:800;min-width:0}
+.cmain .x{font-size:26px}
+.cmain small{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.star{width:48px;font-size:22px;color:var(--muted);border-left:1px solid var(--line)}
+.star.on{color:var(--accent)}
+.ecats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.ecats button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);font-weight:800;font-size:14px}
+.ecats button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 /* Dienste */
 .blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .block{min-height:84px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;padding:8px;text-align:center}
@@ -289,7 +307,19 @@ const longDate=d=>DOWL[dow(d)]+", "+d.getDate()+". "+MON[d.getMonth()];
 const shortDate=d=>DOW[dow(d)]+" "+d.getDate()+"."+(d.getMonth()+1)+".";
 const COLORS=["#F0644F","#16A394","#EFA21F","#8A68DF","#3B86E6","#E4579A","#4CA84F","#6B7A90"];
 const EMOJI_PEOPLE=["🦊","🐻","🐱","🐶","🐼","🦁","🐸","🐰","🐯","🦄","🐨","🐵","🐧","🦉","🐢","🐙","🦌","🐺","🐗","🦡","🐿️","🦔","🦇","🦫","🦦","🦨","🐴","🦓","🦒","🐘","🦛","🦏","🐪","🦘","🦥","🦬","🐮","🐷","🐑","🐐","🦙","🐭","🐹","🐔","🦆","🦅","🦢","🦚","🦜","🦩","🐝","🦋","🐞","🐌","🐬","🐳","🦭","🦈","🐠","🐡","🦀","🐊","🦎","🐍","🦖","🦕","🐉"];
-const EMOJI_THINGS=["🍽️","🗑️","♻️","🧹","🧽","🧺","👕","🧦","🛏️","🚿","🛁","🪥","🦷","🧼","🚽","🪟","🍳","🥪","🥣","🍴","🍎","🥕","🛒","🎒","📚","✏️","📖","🎹","🎸","🥁","🎨","⚽","🏊","🚲","🧸","🎮","📺","😴","⏰","🌅","🌙","👟","🧥","🧤","🪴","🌷","💧","🐾","🐕","🐈","🐠","🐹","🐦","📰","🍾","📦","🔑","💊","🩺","📞","💌","🎁","🧁","⭐","✅"];
+const EMOJI_CATS=[
+ ["haus","🏠","Haushalt","🧹 🧽 🪣 🧼 🫧 🧴 🪟 🚪 🛋️ 🪑 🛏️ 🧸 🗑️ ♻️ 📰 🍾 📦 🔑 💡 🔋 🕯️ 🧯 🪜 🔧 🔨 🪛"],
+ ["kueche","🍽️","Küche & Essen","🍽️ 🍴 🥄 🔪 🍳 🥘 🍲 🥗 🥪 🥣 🍞 🧈 🍎 🥕 🥦 🍝 🍕 🛒 🧊 ☕ 🫖 🥛 🧃 💧 🍰 🧁 🍪"],
+ ["waesche","🧺","Wäsche & Kleidung","🧺 👕 👖 🧦 👗 🩳 🧥 🧤 🧣 🧢 👟 🥾 🩲 🩱 🪡 🧵 🧷 👜"],
+ ["bad","🪥","Bad & Pflege","🪥 🦷 🚿 🛁 🚽 🧻 🧴 🧼 🪮 💇 💅 🪒 🩹 💊 🌡️ 🤧 👓"],
+ ["tag","🌙","Tagesablauf","⏰ 🌅 ☀️ 🌤️ 🌙 ⭐ 😴 🛌 🥱 🎒 👋 🤗 📵 📺 🎮 📱 🧘"],
+ ["schule","📚","Schule & Hobby","📚 ✏️ 📖 📝 🧮 🖍️ 📐 🎨 🎹 🎸 🥁 🎻 🎺 🎤 ⚽ 🏀 🎾 🏊 🚴 🩰 🥋 🧩 ♟️ 🧪"],
+ ["tiere","🐾","Tiere","🐇 🐰 🐹 🐭 🐈 🐕 🐩 🐠 🐟 🐢 🦎 🐦 🦜 🐴 🐔 🐑 🐐 🐾 🥕 🥬 🌾 💧 🚰 🪣 🦴 🥩 🏠 🧹"],
+ ["garten","🌱","Garten & Pflanzen","🪴 🌷 🌻 🌹 🌱 🌿 🍀 🌳 🌲 🍂 🍁 💧 🚿 🪣 🧤 ⛏️ 🐌 🐝 🍅 🍓 ❄️ ☔"],
+ ["unterwegs","🚗","Unterwegs & Erledigungen","🚗 🚲 🛴 🚌 🚆 ✈️ ✉️ 📮 🏪 🏥 🏫 🏦 💶 📞 📅 🗓️ 📋 🖨️ 💻"],
+ ["sonst","⭐","Sonstiges","⭐ ✅ ❤️ 🎁 🎉 🎂 🎈 💌 📸 🧠 🙏 👍 🌈 🔔 🏆 🥇"]
+].map(c=>[c[0],c[1],c[2],c[3].split(" ")]);
+const EMOJI_THINGS=[...new Set(EMOJI_CATS.flatMap(c=>c[3]))];
 
 /* ---------- Datenspeicher (geteilt über db, sonst lokal) ---------- */
 const COLS=["members","chores","tasks","shopping","rides","events","occ","lists","stats"];
@@ -321,7 +351,7 @@ const SLOTS=[["morgen","🌅","Morgens",5,11],["mittag","☀️","Mittags",11,14
 const SLOT=Object.fromEntries(SLOTS.map(x=>[x[0],x])), SLOT_ORDER=["morgen","mittag","nachmittag","abend"];
 function curSlot(){const h=new Date().getHours();return h<11?"morgen":h<14?"mittag":h<18?"nachmittag":"abend"}
 const MODES={rotate:"Abwechselnd",together:"Alle gemeinsam",plan:"Feste Tage pro Person"};
-function choreDue(c,d){if(key(d)<c.start)return false;if(c.mode==="plan")return((c.plan||{})[dow(d)]||[]).some(id=>member(id));return (c.days||[]).includes(dow(d))}
+function choreDue(c,d){if(c.state==="pause"||key(d)<c.start)return false;if(c.mode==="plan")return((c.plan||{})[dow(d)]||[]).some(id=>member(id));return (c.days||[]).includes(dow(d))}
 function choreBase(c,d){
   if(c.mode==="together")return (c.rot||[]).filter(id=>member(id));
   if(c.mode==="plan")return ((c.plan||{})[dow(d)]||[]).filter(id=>member(id));
@@ -544,7 +574,7 @@ const BLOCK_GROUPS=[
  ["🌙","Abendroutine",true,[["🎒","Schultasche packen",[6,0,1,2,3],"together","each","abend","kids"],["👕","Anziehsachen rauslegen",[6,0,1,2,3],"together","each","abend","kids"],["🧸","Zimmer kurz aufräumen",[0,1,2,3,4,5,6],"together","each","abend","kids"],["😴","Schlafanzug anziehen",[0,1,2,3,4,5,6],"together","each","abend","kids"],["🪥","Zähne putzen abends",[0,1,2,3,4,5,6],"together","each","abend","kids"],["📖","Lesen vor dem Schlafen",[0,1,2,3,4,5,6],"together","each","abend","kids"]]],
  ["📚","Schule & Lernen",false,[["✏️","Hausaufgaben",[0,1,2,3,4],"together","each","nachmittag","kids"],["📖","Lesen üben",[0,1,2,3,4],"together","each","nachmittag","kids"],["🎹","Instrument üben",[0,1,2,3,4],"together","each","nachmittag","kids"],["📝","Vokabeln lernen",[0,1,2,3,4],"together","each","nachmittag","kids"]]],
  ["🏠","Küche & Haushalt",false,[["🍽️","Spülmaschine ausräumen",[0,1,2,3,4,5,6],"rotate","each","mittag","all"],["🍽️","Spülmaschine einräumen",[0,1,2,3,4,5,6],"rotate","each","abend","all"],["🍴","Tisch decken",[0,1,2,3,4,5,6],"rotate","each","abend","all"],["🧽","Tisch abräumen",[0,1,2,3,4,5,6],"rotate","each","abend","all"],["🗑️","Müll rausbringen",[1,4],"rotate","week","any","all"],["♻️","Gelben Sack rausstellen",[3],"rotate","2week","abend","all"],["📰","Altpapier wegbringen",[5],"rotate","2week","any","all"],["🍾","Pfandflaschen wegbringen",[5],"rotate","week","any","all"],["🧹","Staubsaugen",[5],"rotate","week","any","all"],["🚿","Bad putzen",[5],"rotate","week","any","all"],["🧺","Wäsche zusammenlegen",[2,5],"rotate","each","any","all"],["👕","Wäsche aufhängen",[1,4],"rotate","each","any","all"],["🛏️","Betten beziehen",[5],"rotate","2week","any","all"],["🧸","Zimmer aufräumen",[5],"together","each","any","kids"],["🛒","Einkaufen gehen",[4],"rotate","2week","nachmittag","all"]]],
- ["🐾","Tiere & Pflanzen",false,[["🪴","Pflanzen gießen",[0,3],"rotate","week","any","all"],["🐾","Haustier füttern",[0,1,2,3,4,5,6],"rotate","week","morgen","all"],["🐕","Mit dem Hund rausgehen",[0,1,2,3,4,5,6],"rotate","each","nachmittag","all"],["🐈","Katzenklo sauber machen",[0,1,2,3,4,5,6],"rotate","week","any","all"],["🐠","Fische füttern",[0,1,2,3,4,5,6],"rotate","week","morgen","all"]]]
+ ["🐾","Tiere & Pflanzen",false,[["🪴","Pflanzen gießen",[0,3],"rotate","week","any","all"],["🐾","Haustier füttern",[0,1,2,3,4,5,6],"rotate","week","morgen","all"],["🐕","Mit dem Hund rausgehen",[0,1,2,3,4,5,6],"rotate","each","nachmittag","all"],["🐈","Katzenklo sauber machen",[0,1,2,3,4,5,6],"rotate","week","any","all"],["🐠","Fische füttern",[0,1,2,3,4,5,6],"rotate","week","morgen","all"],["🐇","Kaninchen füttern",[0,1,2,3,4,5,6],"rotate","each","morgen","all"],["🚰","Kaninchen Wasser geben",[0,1,2,3,4,5,6],"rotate","each","morgen","all"],["🌾","Kaninchen Heu geben",[0,1,2,3,4,5,6],"rotate","each","abend","all"],["🪣","Kaninchenstall ausmisten",[5],"rotate","week","any","all"],["🐹","Meerschweinchen füttern",[0,1,2,3,4,5,6],"rotate","each","morgen","all"],["🌷","Garten gießen",[0,1,2,3,4,5,6],"rotate","week","abend","all"]]]
 ];
 const BLOCKS=BLOCK_GROUPS.flatMap(g=>g[3]);
 function blockData(b){const kids=members().filter(m=>m.kind==="kid").map(m=>m.id);return{emoji:b[0],title:b[1],days:b[2].slice(),mode:b[3],rhythm:b[4],slot:b[5],rot:b[6]==="kids"&&kids.length?kids:members().map(m=>m.id),plan:{}}}
@@ -555,25 +585,33 @@ function choreSummary(c){
   if(c.mode==="together")return when+" · "+days+" · alle gemeinsam";
   return when+" · "+days+" · "+(RHYTHM[c.rhythm]||"");
 }
+const DEFAULT_FAVS=["Spülmaschine ausräumen","Tisch decken","Müll rausbringen","Zimmer aufräumen","Pflanzen gießen","Hausaufgaben","Schultasche packen","Zähne putzen abends"];
+const favs=()=>{const p=S.stats.get("prefs");return p&&Array.isArray(p.favBlocks)?p.favBlocks:DEFAULT_FAVS};
+function setFav(title,on){const f=favs().filter(t=>t!==title);if(on)f.push(title);const p=S.stats.get("prefs")||{};put("stats","prefs",{...p,favBlocks:f})}
+const blockBtn=b=>{const i=BLOCKS.indexOf(b);return `<button class="block" data-act="block" data-i="${i}"><span class="x">${b[0]}</span>${esc(b[1])}<small>${SLOT[b[5]][1]} ${esc(SLOT[b[5]][2])}</small></button>`};
 function viewDienste(){
-  const t=today();
-  let h=`<h2 class="sec">🧩 Neuer Dienst aus Bausteinen<span class="sp"></span><button class="btn small" data-act="new" data-k="chore">＋ Eigener Dienst</button></h2>`;
-  BLOCK_GROUPS.forEach((g,gi)=>{
-    let off=BLOCK_GROUPS.slice(0,gi).reduce((n,x)=>n+x[3].length,0);
-    h+=`<div class="bgroup"><div class="bghd"><b>${g[0]} ${esc(g[1])}</b>${g[2]?`<button class="btn soft small" data-act="pack" data-g="${gi}">＋ Ganze ${esc(g[1])} für die Kinder</button>`:""}</div><div class="blocks">`+g[3].map((b,i)=>`<button class="block" data-act="block" data-i="${off+i}"><span class="x">${b[0]}</span>${esc(b[1])}<small>${SLOT[b[5]][1]} ${esc(SLOT[b[5]][2])}</small></button>`).join("")+`</div></div>`;
-  });
-  const cs=list("chores").sort((a,b)=>SLOT_ORDER.concat("any").indexOf(a.slot||"any")-SLOT_ORDER.concat("any").indexOf(b.slot||"any")||String(a.title).localeCompare(b.title));
-  h+=`<h2 class="sec">🔁 Eure Dienste</h2>`;
-  if(!cs.length)return h+`<div class="empty">Noch keine Dienste. Tippe oben auf einen Baustein.</div>`;
-  const mon=addDays(t,-dow(t));
-  h+=`<div class="chores">`+cs.map(c=>{
-    const ppl=c.mode==="plan"?[...new Set(Object.values(c.plan||{}).flat())].map(member).filter(Boolean):(c.rot||[]).map(member).filter(Boolean);
-    let wk=`<div class="week">`;
-    for(let i=0;i<7;i++){const d=addDays(mon,i);const due=choreDue(c,d);const as=due?choreAssignees(c,d):[];const db=choreDoneBy(occ(c.id,d));const allDone=as.length&&as.every(x=>db[x]);wk+=`<div class="${key(d)===key(t)?"today":""} ${allDone?"ok":""}">${DOW[i]}<span class="${as.length>1?"multi":""}">${due?(as.length?as.map(id=>esc(member(id).emoji)).join(""):"❔"):"·"}</span>${allDone?"✓":""}</div>`}
-    wk+=`</div>`;
-    return `<div class="chore"><div class="hd"><span class="x">${esc(c.emoji)}</span><div style="flex:1;min-width:0"><b>${esc(c.title)}</b><small>${esc(choreSummary(c))}</small></div><button class="btn soft small" data-act="edit" data-k="chore" data-id="${esc(c.id)}">Bearbeiten</button></div><div class="who">${ppl.map(m=>avatar(m,true)).join("")||'<span class="muted">Niemand eingeteilt</span>'}</div>${wk}</div>`;
-  }).join("")+`</div>`;
+  const fv=favs(), fb=BLOCKS.filter(b=>fv.includes(b[1]));
+  let h=`<h2 class="sec">⭐ Schnell anlegen<span class="sp"></span><button class="btn soft small" data-act="catalog">🧩 Alle Bausteine</button><button class="btn small" data-act="new" data-k="chore">＋ Eigener Dienst</button></h2>`;
+  h+=fb.length?`<div class="blocks">${fb.map(blockBtn).join("")}</div>`:`<div class="empty">Noch keine Lieblings-Bausteine. Unter „🧩 Alle Bausteine“ mit ☆ auswählen.</div>`;
+  const all=list("chores"), act=all.filter(c=>c.state!=="pause"), paused=all.filter(c=>c.state==="pause");
+  h+=`<h2 class="sec">🔁 Eure Dienste <span class="muted" style="font-size:16px;font-weight:700">${act.length}</span></h2>`;
+  if(!all.length)return h+`<div class="empty">Noch keine Dienste. Tippe oben auf einen Baustein.</div>`;
+  const row=c=>{const ppl=c.mode==="plan"?[...new Set(Object.values(c.plan||{}).flat())].map(member).filter(Boolean):(c.rot||[]).map(member).filter(Boolean);
+    return `<button class="crow ${c.state==="pause"?"paused":""}" data-act="edit" data-k="chore" data-id="${esc(c.id)}"><span class="x">${esc(c.emoji)}</span><span class="t"><b>${esc(c.title)}</b><small>${esc(choreSummary(c))}</small></span><span class="who">${ppl.map(m=>avatar(m,true)).join("")}</span></button>`};
+  h+=`<div class="depts">`;
+  for(const sl of [...SLOT_ORDER,"any"]){const g=act.filter(c=>(c.slot||"any")===sl).sort((a,b)=>String(a.title).localeCompare(b.title));if(!g.length)continue;
+    h+=`<div class="dept"><h3>${SLOT[sl][1]} ${esc(SLOT[sl][2])} <span style="opacity:.7">· ${g.length}</span></h3><div class="dlist">${g.map(row).join("")}</div></div>`}
+  h+=`</div>`;
+  if(paused.length){h+=`<button class="later" style="width:100%;text-align:left;margin-top:4px" data-act="showpaused">⏸️ ${paused.length} pausiert ${UI.showPaused?"· ausblenden":"· anzeigen"}</button>`;if(UI.showPaused)h+=`<div class="dlist" style="margin-top:8px">${paused.map(row).join("")}</div>`}
   return h;
+}
+function renderCatalog(){
+  const fv=favs();
+  let h=`<h2>🧩 Alle Bausteine<span class="sp"></span><button class="more" data-act="close" aria-label="Schließen">✕</button></h2><p class="muted" style="font-weight:700;margin:-4px 0 12px">Antippen legt einen Dienst an. ☆ macht ihn zum Favoriten, dann steht er unter „Dienste“ griffbereit.</p>`;
+  BLOCK_GROUPS.forEach((g,gi)=>{
+    h+=`<div class="bgroup"><div class="bghd"><b>${g[0]} ${esc(g[1])}</b>${g[2]?`<button class="btn soft small" data-act="pack" data-g="${gi}">＋ Ganze ${esc(g[1])} für die Kinder</button>`:""}</div><div class="cgrid">`+g[3].map(b=>{const on=fv.includes(b[1]);return `<div class="cblock"><button class="cmain" data-act="block" data-i="${BLOCKS.indexOf(b)}"><span class="x">${b[0]}</span><span>${esc(b[1])}<small>${SLOT[b[5]][1]} ${esc(SLOT[b[5]][2])}</small></span></button><button class="star ${on?"on":""}" data-act="fav" data-v="${esc(b[1])}" aria-label="${on?"Aus Favoriten entfernen":"Als Favorit merken"}">${on?"★":"☆"}</button></div>`}).join("")+`</div></div>`;
+  });
+  $("#sheetRoot").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="Alle Bausteine">${h}<div class="actions"><span class="sp"></span><button class="btn" data-act="close">Fertig</button></div></div></div>`;
 }
 function viewFahrten(){
   const t=today(); let h=`<h2 class="sec">🚗 Fahrdienste – nächste 14 Tage<span class="sp"></span><button class="btn small" data-act="new" data-k="ride" data-date="${key(t)}">＋ Fahrt</button></h2>`;
@@ -645,8 +683,8 @@ function render(){
 let F=null;
 const memberOpts=()=>members().map(m=>[m.id,m.emoji+" "+m.name,m.color]);
 const SPECS={
-  chore:{title:"Dienst",nw:"Neuer Dienst",fields:[["title","text","Was ist zu tun?"],["emoji","emoji","Bild",EMOJI_THINGS],["slot","slot","Wann am Tag?"],["mode","chips","Wer macht es?",()=>Object.entries(MODES)],["rot","chips","Wer wechselt sich ab? (Reihenfolge = Tippen)",memberOpts,{multi:true,ordered:true,show:d=>(d.mode||"rotate")==="rotate"}],["rot","chips","Wer macht es? (alle Ausgewählten)",memberOpts,{multi:true,show:d=>d.mode==="together"}],["days","days","An welchen Tagen?",null,{show:d=>d.mode!=="plan"}],["rhythm","chips","Wie oft wird gewechselt?",()=>Object.entries(RHYTHM),{show:d=>(d.mode||"rotate")==="rotate"}],["plan","plan","Wer macht es an welchem Tag?",null,{show:d=>d.mode==="plan"}],["_prev","preview","So sieht die Woche aus"]]},
-  task:{title:"Aufgabe",nw:"Neue Aufgabe",fields:[["title","text","Was ist zu tun?"],["emoji","emoji","Bild",EMOJI_THINGS],["who","chips","Für wen?",memberOpts],["date","date","Wann?"],["slot","slot","Tageszeit"]]},
+  chore:{title:"Dienst",nw:"Neuer Dienst",fields:[["title","text","Was ist zu tun?"],["emoji","emojicat","Bild"],["slot","slot","Wann am Tag?"],["mode","chips","Wer macht es?",()=>Object.entries(MODES)],["rot","chips","Wer wechselt sich ab? (Reihenfolge = Tippen)",memberOpts,{multi:true,ordered:true,show:d=>(d.mode||"rotate")==="rotate"}],["rot","chips","Wer macht es? (alle Ausgewählten)",memberOpts,{multi:true,show:d=>d.mode==="together"}],["days","days","An welchen Tagen?",null,{show:d=>d.mode!=="plan"}],["rhythm","chips","Wie oft wird gewechselt?",()=>Object.entries(RHYTHM),{show:d=>(d.mode||"rotate")==="rotate"}],["plan","plan","Wer macht es an welchem Tag?",null,{show:d=>d.mode==="plan"}],["_prev","preview","So sieht die Woche aus"],["state","chips","Anzeigen",()=>[["aktiv","✅ Aktiv"],["pause","⏸️ Pausiert (ausgeblendet)"]]]]},
+  task:{title:"Aufgabe",nw:"Neue Aufgabe",fields:[["title","text","Was ist zu tun?"],["emoji","emojicat","Bild"],["who","chips","Für wen?",memberOpts],["date","date","Wann?"],["slot","slot","Tageszeit"]]},
   ride:{title:"Fahrt",nw:"Neue Fahrt",fields:[["title","text","Wohin / was?"],["emoji","emoji","Bild",["🚗","⚽","🏊","🎵","🎨","🏫","🩺","🎂","🛝","🐴","🥋","🩰"]],["date","date","Datum"],["time","time","Beginn"],["end","time","Ende / Abholung (optional)"],["_dur","dur","Oder Dauer antippen"],["repeat","chips","Wie oft?",()=>[["none","Einmal"],["weekly","Jede Woche"]]],["kids","chips","Wer wird gefahren?",memberOpts,{multi:true}],["driver","chips","Wer fährt?",()=>[["","Noch offen"],...adults().map(m=>[m.id,m.emoji+" "+m.name,m.color])]],["place","text","Ort (optional)"]]},
   event:{title:"Termin",nw:"Neuer Termin",fields:[["title","text","Was steht an?"],["emoji","emoji","Bild",["📅","🎂","🏫","🩺","🦷","🎉","✈️","👵","⚽","🎵","🍽️","🎄"]],["date","date","Datum"],["time","time","Beginn (leer = ganztags)"],["end","time","Ende"],["_dur","dur","Oder Dauer antippen"],["who","chips","Wer? (nichts gewählt = alle)",memberOpts,{multi:true}],["repeat","chips","Wiederholen",()=>[["none","Nein"],["weekly","Jede Woche"],["yearly","Jedes Jahr"]]]]},
   list:{title:"Liste",nw:"Neue Liste",fields:[["_tpl","tpl","Vorlage"],["name","text","Name der Liste"],["emoji","emoji","Bild",["📝","🛒","🔨","🎁","🎄","🧳","✅","🎂","🏡","🌱","📚","🎮","🍽️","🧸","💊","⭐"]],["kind","chips","Art",()=>[["plain","Einfache Liste"],["shop","Mit Supermarkt-Abteilungen"]]],["_pin","pin","Kinderschutz"]]},
@@ -654,7 +692,7 @@ const SPECS={
 };
 function defaults(k,ds){
   const t=key(today());
-  if(k==="chore")return{title:"",emoji:"🍽️",rot:members().map(m=>m.id),days:[0,1,2,3,4,5,6],rhythm:"each",slot:"any",mode:"rotate",plan:{},start:key(addDays(today(),-dow(today())))};
+  if(k==="chore")return{title:"",emoji:"🍽️",rot:members().map(m=>m.id),days:[0,1,2,3,4,5,6],rhythm:"each",slot:"any",mode:"rotate",plan:{},state:"aktiv",start:key(addDays(today(),-dow(today())))};
   if(k==="task")return{title:"",emoji:"📝",slot:"any",who:ds.who||(members()[0]||{}).id||"",date:ds.date||t,done:false};
   if(k==="ride")return{title:"",emoji:"⚽",date:ds.date||t,time:"16:00",end:"17:30",repeat:"weekly",kids:members().filter(m=>m.kind==="kid").map(m=>m.id),driver:"",place:""};
   if(k==="event")return{title:"",emoji:"📅",date:ds.date||t,time:"",end:"",who:[],repeat:"none"};
@@ -670,6 +708,7 @@ function closeSheet(){F=null;$("#sheetRoot").innerHTML=""}
 function renderSheet(first){
   if(!F)return;
   if(F.k==="itemmenu")return renderItemMenu();
+  if(F.k==="catalog"){const sc=$("#sheetRoot .sheet"),top=sc?sc.scrollTop:0;renderCatalog();const ns=$("#sheetRoot .sheet");if(ns)ns.scrollTop=top;return}
   if(F.k==="unlock"){const l=allLists().find(x=>x.id===F.id);if(!l)return closeSheet();$("#sheetRoot").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" style="max-width:420px"><h2>🔒 ${esc(l.name)}<span class="sp"></span><button class="more" data-act="close" aria-label="Schließen">✕</button></h2><div class="pinshow">${[0,1,2,3].map(i=>`<i class="${i<F.pin.length?"on":""}"></i>`).join("")}</div><div class="pinpad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="pinkey" data-v="${n}">${n}</button>`).join("")}<span></span><button data-act="pinkey" data-v="0">0</button><button data-act="pinkey" data-v="back" aria-label="Löschen">⌫</button></div></div></div>`;return}
   if(F.k==="shopmenu"){const i=S.shopping.get(F.id);if(!i)return closeSheet();const cd=i.dept||classify(i.text).dept;$("#sheetRoot").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true"><h2>${esc(i.text)}<span class="sp"></span><button class="more" data-act="close" aria-label="Schließen">✕</button></h2><div class="fld"><div class="lb">In welche Abteilung?</div><div class="chips">${DEPTS.map(d=>`<button class="chip ${cd===d[0]?"on":""}" data-act="setdept" data-v="${d[0]}">${d[1]} ${esc(d[2])}</button>`).join("")}</div></div></div></div>`;return}
   const sp=SPECS[F.k], d=F.d;
@@ -680,6 +719,7 @@ function renderSheet(first){
     if(type==="text")h+=`<label for="f_${fk}">${label}</label><input type="text" id="f_${fk}" data-f="${fk}" value="${esc(d[fk])}" autocomplete="off">`;
     else if(type==="date"){const t=today();h+=`<div class="lb">${label}</div><div class="chips" style="margin-bottom:8px">${[0,1,2].map(i=>{const k=key(addDays(t,i));return `<button class="chip ${d[fk]===k?"on":""}" data-act="fset" data-f="${fk}" data-v="${k}">${i===0?"Heute":i===1?"Morgen":"Übermorgen"}</button>`}).join("")}</div><input type="date" id="f_${fk}" data-f="${fk}" value="${esc(d[fk])}">`}
     else if(type==="time")h+=`<label for="f_${fk}">${label}</label><input type="time" id="f_${fk}" data-f="${fk}" value="${esc(d[fk])}">`;
+    else if(type==="emojicat"){const cat=F.ecat||(EMOJI_CATS.find(c=>c[3].includes(d[fk]))||EMOJI_CATS[0])[0];const C=EMOJI_CATS.find(c=>c[0]===cat);h+=`<div class="lb">${label}</div><div class="ecats">${EMOJI_CATS.map(c=>`<button class="${c[0]===cat?"on":""}" data-act="ecat" data-v="${c[0]}">${c[1]} ${esc(c[2])}</button>`).join("")}</div><div class="chips egrid">${C[3].map(e=>`<button class="emo ${d[fk]===e?"on":""}" data-act="fset" data-f="${fk}" data-v="${esc(e)}">${e}</button>`).join("")}</div>`}
     else if(type==="emoji")h+=`<div class="lb">${label}</div><div class="chips">${opts.map(e=>`<button class="emo ${d[fk]===e?"on":""}" data-act="fset" data-f="${fk}" data-v="${esc(e)}">${e}</button>`).join("")}</div>`;
     else if(type==="color")h+=`<div class="lb">${label}</div><div class="chips">${COLORS.map(c=>`<button class="sw ${d[fk]===c?"on":""}" style="background:${c}" data-act="fset" data-f="${fk}" data-v="${c}" aria-label="Farbe ${c}"></button>`).join("")}</div>`;
     else if(type==="days")h+=`<div class="lb">${label}</div><div class="chips" style="margin-bottom:8px"><button class="chip" data-act="days" data-v="all">Täglich</button><button class="chip" data-act="days" data-v="wd">Mo–Fr</button><button class="chip" data-act="days" data-v="we">Wochenende</button></div><div class="chips">${DOW.map((x,i)=>`<button class="chip ${(d.days||[]).includes(i)?"on":""}" data-act="daytog" data-v="${i}" style="min-width:56px;justify-content:center">${x}</button>`).join("")}</div>`;
@@ -799,6 +839,10 @@ document.addEventListener("click",e=>{
     case "edit":openForm(ds.k,ds.id);break;
     case "block":{const b=BLOCKS[Number(ds.i)];openForm("chore");Object.assign(F.d,blockData(b));renderSheet();break}
     case "pack":{const g=BLOCK_GROUPS[Number(ds.g)];let n=0;for(const b of g[3]){if(list("chores").some(c=>c.title===b[1]))continue;put("chores",uid(),{...blockData(b),start:key(addDays(today(),-dow(today()))),created:Date.now()});n++}toast(n?g[1]+": "+n+" Dienste angelegt":"Ist schon komplett angelegt");break}
+    case "catalog":F={k:"catalog"};renderSheet();break;
+    case "fav":{const on=!favs().includes(ds.v);setFav(ds.v,on);toast(on?"★ Als Favorit gemerkt":"Aus Favoriten entfernt");setTimeout(()=>{if(F&&F.k==="catalog")renderSheet()},0);break}
+    case "ecat":F.ecat=ds.v;renderSheet();break;
+    case "showpaused":UI.showPaused=!UI.showPaused;render();break;
     case "allday":UI.allDay=!UI.allDay;try{localStorage.setItem("leeway-allday",UI.allDay?"1":"0")}catch(_){}render();break;
     case "plantog":{const i=Number(ds.v),pl=F.d.plan=F.d.plan||{},arr=pl[i]=(pl[i]||[]).slice();const j=arr.indexOf(ds.m);j>=0?arr.splice(j,1):arr.push(ds.m);pl[i]=arr;renderSheet();break}
     case "planrow":{const pl=F.d.plan=F.d.plan||{};const all=[0,1,2,3,4,5,6].every(i=>(pl[i]||[]).includes(ds.m));for(let i=0;i<7;i++){const arr=(pl[i]||[]).filter(x=>x!==ds.m);if(!all)arr.push(ds.m);pl[i]=arr}renderSheet();break}
