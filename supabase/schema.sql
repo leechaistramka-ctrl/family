@@ -16,6 +16,10 @@ create policy "Familie darf alles" on public.board
   for all to authenticated
   using (true) with check (true);
 
+-- Zugriff für das angemeldete Familien-Konto ausdrücklich erlauben (neuere Supabase-Projekte vergeben das nicht mehr automatisch)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.board to authenticated;
+
 -- Live-Updates für Tablet und Handys einschalten
 do $$
 begin

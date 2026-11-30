@@ -26,7 +26,9 @@ Hinweis: Das Repo ist öffentlich. Deshalb steht die E-Mail des Familien-Kontos 
 - **Tablet:** Seite öffnen, anmelden, im Browser-Menü „Zum Home-Bildschirm“ wählen. Mit „🔆 Bildschirm an“ bleibt das Display wach.
 - **Handys:** Dieselbe Adresse öffnen, einmal anmelden, ebenfalls zum Home-Bildschirm hinzufügen.
 - **Abmelden:** Im Bereich „Familie“ unten „Dieses Gerät abmelden“.
-- **Passwort ändern:** In Supabase unter Authentication → Users beim Familien-Konto. Danach melden sich alle Geräte neu an.
+- **Passwort ändern:** In Supabase unter Authentication → Users beim Familien-Konto. Bereits angemeldete Geräte bleiben dabei unter Umständen angemeldet.
+- **Gerät verloren:** Familien-Konto in Supabase löschen und neu anlegen (Board-Daten bleiben erhalten), dann alle Geräte neu anmelden.
+- **Wichtig:** „Allow new users to sign up“ muss ausgeschaltet bleiben, sonst könnte sich jemand ein eigenes Konto anlegen.
 
 ## Dateien
 

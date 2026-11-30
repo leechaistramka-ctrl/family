@@ -801,7 +801,7 @@ async function connect(){
   clearTimeout(retryT);
   if(mode!=="db"){mode="loading";render()}
   try{await reload()}
-  catch(e){if(isAuthErr(e)){mode="login";render();return}if(mode!=="db"){mode="offline";loadErr="Das Board konnte nicht geladen werden.";render()}retryT=setTimeout(connect,8000);return}
+  catch(e){if(isAuthErr(e)){mode="login";render();return}if(mode!=="db"){mode="offline";loadErr="Das Board konnte nicht geladen werden."+(e&&(e.code||e.message)?" (Fehler: "+[e.code,e.message].filter(Boolean).join(" – ").slice(0,160)+")":"");render()}retryT=setTimeout(connect,8000);return}
   FamilySync.subscribe(p=>{
     const r=p.eventType==="DELETE"?p.old:p.new; if(!r||!S[r.col])return;
     if(p.eventType==="DELETE")S[r.col].delete(r.id); else S[r.col].set(r.id,{id:r.id,...(r.data||{})});
