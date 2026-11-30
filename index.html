@@ -113,7 +113,16 @@ h2.sec .sp{flex:1}
 .quick button{min-height:46px;padding:0 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:800}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .list .item{--pc:var(--accent);background:var(--surface);box-shadow:var(--shadow)}
-.depttabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+.pickpanel{display:grid;gap:12px;margin:12px 0 16px}
+.pp-dept{background:color-mix(in srgb,var(--accent) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:18px;padding:12px}
+.pp-prod{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px}
+.pp-h{font-size:13px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--leeway-sand);margin:0 0 10px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.pp-h span{font-family:var(--font-serif);font-style:italic;text-transform:none;letter-spacing:0;font-weight:400;font-size:15px;color:var(--muted)}
+.deptgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px}
+.deptgrid button{min-height:44px;padding:0 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-weight:800;font-size:15px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deptgrid button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+@media (max-width:520px){.deptgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.deptgrid button{font-size:14px;padding:0 8px}}
+.depttabs{display:flex;flex-wrap:wrap;gap:8px;padding:2px 2px 8px}
 .depttabs button{flex:0 0 auto;min-height:46px;padding:0 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:800;white-space:nowrap}
 .depttabs button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .quick button.have{background:color-mix(in srgb,var(--ok) 22%,var(--surface));border-color:var(--ok)}
@@ -268,7 +277,7 @@ const EMOJI_PEOPLE=["🦊","🐻","🐱","🐶","🐼","🦁","🐸","🐰","�
 const EMOJI_THINGS=["🍽️","🗑️","🧹","🧺","🛏️","🪴","🐾","🧽","🚿","🍳","🥪","📚","🎒","🦷","🧸","🚲","🛒","⚽","🎵","🏊","🎨","🩺","🎂","🏫","🚗","⭐"];
 
 /* ---------- Datenspeicher (geteilt über db, sonst lokal) ---------- */
-const COLS=["members","chores","tasks","shopping","rides","events","occ","lists"];
+const COLS=["members","chores","tasks","shopping","rides","events","occ","lists","stats"];
 const COLMAP={chore:"chores",task:"tasks",ride:"rides",event:"events",member:"members",list:"lists"};
 const S={}; COLS.forEach(c=>S[c]=new Map());
 let mode="loading", loadErr="", live=null;
@@ -397,7 +406,7 @@ const DEPTS=[
  ["brot","🥖","Brot & Backwaren","🍞 Brot|🍞 Vollkornbrot|🍞 Toastbrot|🍞 Vollkorntoast|🥖 Baguette|🥯 Brötchen|🥯 Körnerbrötchen|🥨 Laugenbrezel|🥐 Croissants|🥐 Aufbackbrötchen|🍞 Knäckebrot|🍞 Zwieback|🫓 Wraps|🍔 Burgerbrötchen|🌭 Hotdog-Brötchen|🧁 Muffins|🍩 Donuts|🍰 Kuchen|🥧 Apfeltasche"],
  ["kuehl","🧀","Kühltheke","🥛 Milch|🥛 Fettarme Milch|🧈 Butter|🧈 Margarine|🥣 Joghurt|🥣 Naturjoghurt|🥣 Fruchtjoghurt|🥣 Skyr|🍮 Quark|🍮 Pudding|🍮 Milchreis|🥛 Sahne|🥛 Schlagsahne|🍶 Schmand|🍶 Saure Sahne|🍶 Crème fraîche|🥛 Buttermilch|🥛 Kefir|🥤 Trinkjoghurt|🥚 Eier|🧀 Käse|🧀 Gouda|🧀 Emmentaler|🧀 Butterkäse|🧀 Käsescheiben|🧀 Reibekäse|🧀 Frischkäse|🧀 Mozzarella|🧀 Feta|🧀 Parmesan|🧀 Camembert|🧀 Babybel|🍖 Salami|🍖 Kochschinken|🍖 Schinken|🥓 Rohschinken|🍖 Putenbrust-Aufschnitt|🍖 Aufschnitt|🍖 Lyoner|🍖 Leberwurst|🍖 Teewurst|🍖 Mortadella|🌭 Wiener Würstchen|🌭 Fleischwurst|🥓 Speckwürfel|🌱 Veggie-Aufschnitt|🌱 Tofu|🫙 Hummus|🥟 Maultaschen|🍝 Frische Pasta|🍝 Tortellini|🍕 Pizzateig|🥐 Blätterteig|🥗 Krautsalat|🐟 Räucherlachs|🥤 Smoothie"],
  ["fleisch","🥩","Fleisch & Fisch","🥩 Hackfleisch|🥩 Rinderhack|🍗 Hähnchenbrust|🍗 Hähnchenschenkel|🍗 Hähnchengeschnetzeltes|🦃 Putenbrust|🥩 Schnitzel|🥩 Steak|🥩 Gulasch|🍖 Kotelett|🌭 Bratwurst|🌭 Grillwürstchen|🥓 Bacon|🐟 Lachs|🐟 Fischfilet|🍤 Garnelen|🐟 Forelle"],
- ["vorrat","🍝","Nudeln, Reis & Konserven","🍝 Nudeln|🍝 Spaghetti|🍝 Penne|🍝 Lasagneplatten|🍚 Reis|🍚 Basmatireis|🍚 Risottoreis|🌾 Couscous|🌾 Bulgur|🥫 Tomatensoße|🥫 Passierte Tomaten|🥫 Dosentomaten|🥫 Tomatenmark|🥫 Pesto|🫘 Kidneybohnen|🫘 Kichererbsen|🫘 Linsen|🌽 Mais (Dose)|🥫 Erbsen & Möhren|🐟 Thunfisch|🥫 Suppe|🥫 Brühe|🥥 Kokosmilch|🫒 Olivenöl|🌻 Sonnenblumenöl|🍶 Essig|🫒 Oliven|🥒 Gewürzgurken|🥔 Kartoffelpüree|🍜 Instant-Nudeln|🥛 H-Milch|🥛 Hafermilch|🥛 Sojamilch"],
+ ["vorrat","🍝","Nudeln, Reis & Dosen","🍝 Nudeln|🍝 Spaghetti|🍝 Penne|🍝 Lasagneplatten|🍚 Reis|🍚 Basmatireis|🍚 Risottoreis|🌾 Couscous|🌾 Bulgur|🥫 Tomatensoße|🥫 Passierte Tomaten|🥫 Dosentomaten|🥫 Tomatenmark|🥫 Pesto|🫘 Kidneybohnen|🫘 Kichererbsen|🫘 Linsen|🌽 Mais (Dose)|🥫 Erbsen & Möhren|🐟 Thunfisch|🥫 Suppe|🥫 Brühe|🥥 Kokosmilch|🫒 Olivenöl|🌻 Sonnenblumenöl|🍶 Essig|🫒 Oliven|🥒 Gewürzgurken|🥔 Kartoffelpüree|🍜 Instant-Nudeln|🥛 H-Milch|🥛 Hafermilch|🥛 Sojamilch"],
  ["fruehstueck","🥣","Frühstück & Kaffee","🥣 Müsli|🥣 Knuspermüsli|🥣 Haferflocken|🥣 Cornflakes|🥣 Schoko-Flakes|🍯 Honig|🍓 Marmelade|🍓 Erdbeermarmelade|🍫 Nuss-Nougat-Creme|🥜 Erdnussbutter|☕ Kaffee|☕ Kaffeebohnen|☕ Kaffeepads|☕ Kaffeekapseln|🫖 Tee|🍵 Früchtetee|🍵 Pfefferminztee|🍫 Kakaopulver|🥛 Kaffeesahne"],
  ["backen","🧂","Backen & Gewürze","🌾 Mehl|🍬 Zucker|🍬 Puderzucker|🍦 Vanillezucker|🧁 Backpulver|🟫 Hefe|🍫 Kuvertüre|🍫 Schokotropfen|🌰 Gemahlene Mandeln|🌰 Haselnüsse|🥄 Speisestärke|🎂 Streusel|🧂 Salz|🧂 Pfeffer|🌶️ Paprikapulver|🌿 Oregano|🟤 Zimt|🍛 Curry|🌿 Italienische Kräuter|🫙 Senf|🍅 Ketchup|🥚 Mayonnaise|🍶 Sojasoße|🍶 Salatdressing|🍶 Grillsoße"],
  ["suess","🍫","Süßes & Snacks","🍫 Schokolade|🍫 Schokoriegel|🍪 Kekse|🍪 Butterkekse|🍪 Cookies|🧇 Waffeln|🍬 Gummibärchen|🍬 Fruchtgummi|🍬 Bonbons|🍭 Lutscher|🍫 Müsliriegel|🥨 Salzstangen|🥨 Salzbrezeln|🥔 Chips|🍿 Popcorn|🥜 Erdnüsse|🥜 Nüsse|🌰 Studentenfutter|🍘 Reiswaffeln|🍇 Rosinen|🍎 Trockenobst"],
@@ -468,13 +477,15 @@ function viewShop(l){
   const open=items.filter(i=>!i.done), done=items.filter(i=>i.done);
   const have=new Set(open.map(i=>norm(i.text)));
   const tab=UI.shopDept||"oft";
-  const sugg=tab==="oft"?OFTEN.map(n=>CATALOG.find(c=>c.name===n)).filter(Boolean):CATALOG.filter(c=>c.dept===tab);
+  const fq=frequent(), sugg=tab==="oft"?fq.list:CATALOG.filter(c=>c.dept===tab), tabD=DEPT[tab];
   let h=listHead(l,open.length,done.length);
   if(UI.shopMode){h+=items.length?`<div class="progress"><div class="bar" style="--pc:var(--ok)"><i style="width:${Math.round(done.length/items.length*100)}%"></i></div><span>${done.length} von ${items.length} im Wagen</span></div>`:"";}
   else h+=addForm("Was fehlt? z. B. Haferflocken").replace('id="shopInput"','id="shopInput" list="foodList"')+`
   <datalist id="foodList">${CATALOG.map(c=>`<option value="${esc(c.name)}"></option>`).join("")}</datalist>
-  <div class="depttabs" style="margin-top:12px"><button class="${tab==="oft"?"on":""}" data-act="shopdept" data-v="oft">⭐ Häufig</button>${DEPTS.filter(d=>d[3]).map(d=>`<button class="${tab===d[0]?"on":""}" data-act="shopdept" data-v="${d[0]}">${d[1]} ${esc(d[2])}</button>`).join("")}</div>
-  <div class="quick" style="margin-top:4px">${sugg.map(c=>`<button class="${have.has(norm(c.name))?"have":""}" data-act="quickshop" data-v="${esc(c.name)}"><span class="e">${esc(c.emoji)}</span> ${esc(c.name)}${have.has(norm(c.name))?" ✓":""}</button>`).join("")}</div>`;
+  <div class="pickpanel">
+   <div class="pp-dept"><div class="pp-h">1 · Abteilung wählen</div><div class="deptgrid"><button class="${tab==="oft"?"on":""}" data-act="shopdept" data-v="oft">⭐ Häufig bei euch</button>${DEPTS.filter(d=>d[3]).map(d=>`<button class="${tab===d[0]?"on":""}" data-act="shopdept" data-v="${d[0]}">${d[1]} ${esc(d[2])}</button>`).join("")}</div></div>
+   <div class="pp-prod"><div class="pp-h">2 · Antippen zum Hinzufügen <span>${tab==="oft"?(fq.learned.length?"⭐ Häufig bei euch · lernt aus euren Einkäufen":"⭐ Häufig · Startauswahl, lernt ab jetzt aus euren Einkäufen"):esc(tabD[1]+" "+tabD[2])}</span></div>
+  <div class="quick" style="margin:0">${sugg.map(c=>`<button class="${have.has(norm(c.name))?"have":""}" data-act="quickshop" data-v="${esc(c.name)}"><span class="e">${esc(c.emoji)}</span> ${esc(c.name)}${have.has(norm(c.name))?" ✓":""}</button>`).join("")}</div></div></div>`;
   if(!items.length)return h+`<div class="empty">Die Liste ist leer. Tippe oben, was fehlt. Alles wird automatisch nach Supermarkt-Abteilungen sortiert.</div>`;
   h+=`<div class="depts">`;
   for(const d of DEPTS){const its=open.filter(i=>i.dept===d[0]).sort((a,b)=>a.text.localeCompare(b.text));if(!its.length)continue;
@@ -656,8 +667,22 @@ function saveForm(){
 function burst(x,y,em){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const b=document.createElement("div");b.className="burst";b.textContent=em;b.style.left=x+"px";b.style.top=y+"px";document.body.appendChild(b);setTimeout(()=>b.remove(),950)}
 let tt=0;function toast(msg){let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=msg;clearTimeout(tt);tt=setTimeout(()=>t.remove(),2200)}
 function pruneOcc(){const lim=key(addDays(today(),-60));let n=0;for(const o of [...S.occ.values()]){if(n>=20)break;if(o.date<lim){del("occ",o.id);n++}}}
-function addShop(text){text=String(text||"").trim().slice(0,80);if(!text)return;const l=curList();if(isLocked(l))return;const ex=itemsOf(l.id).find(i=>norm(i.text)===norm(text));if(ex){if(ex.done){put("shopping",ex.id,{...ex,done:false});toast("„"+ex.text+"“ wieder auf der Liste")}else toast("Steht schon drauf");return}
-  if(l.kind==="shop"){const c=classify(text);put("shopping",uid(),{text,emoji:c.emoji,dept:c.dept,list:l.id,done:false,at:Date.now()});toast(c.emoji+" „"+text+"“ notiert · "+DEPT[c.dept][2])}
+// „Häufig“ lernt mit: jede Eingabe zählt, Neueres wiegt etwas mehr. Ein Dokument für die ganze Familie.
+function learnShop(text,emoji,dept){
+  const st=S.stats.get("shop")||{counts:{}}, counts={...(st.counts||{})}, k=norm(text).slice(0,60); if(!k)return;
+  const c=counts[k]||{n:0}; counts[k]={t:text,e:emoji||"🛒",d:dept||"sonst",n:(c.n||0)+1,last:Date.now()};
+  const keys=Object.keys(counts); if(keys.length>400){keys.sort((a,b)=>(counts[a].last||0)-(counts[b].last||0)).slice(0,keys.length-400).forEach(x=>delete counts[x])}
+  put("stats","shop",{counts});
+}
+function frequent(){
+  const counts=(S.stats.get("shop")||{}).counts||{}, now=Date.now();
+  const learned=Object.values(counts).map(c=>({emoji:c.e,name:c.t,dept:c.d,score:c.n*(1+Math.max(0,1-(now-(c.last||0))/(60*864e5))),n:c.n})).sort((a,b)=>b.score-a.score).slice(0,24);
+  const seen=new Set(learned.map(c=>norm(c.name)));
+  const fill=OFTEN.map(n=>CATALOG.find(c=>c.name===n)).filter(c=>c&&!seen.has(norm(c.name)));
+  return {learned,list:[...learned,...fill].slice(0,Math.max(24,learned.length))};
+}
+function addShop(text){text=String(text||"").trim().slice(0,80);if(!text)return;const l=curList();if(isLocked(l))return;const ex=itemsOf(l.id).find(i=>norm(i.text)===norm(text));if(ex){if(ex.done){put("shopping",ex.id,{...ex,done:false});if(l.kind==="shop")learnShop(ex.text,ex.emoji,ex.dept);toast("„"+ex.text+"“ wieder auf der Liste")}else toast("Steht schon drauf");return}
+  if(l.kind==="shop"){const c=classify(text);put("shopping",uid(),{text,emoji:c.emoji,dept:c.dept,list:l.id,done:false,at:Date.now()});learnShop(text,c.emoji,c.dept);toast(c.emoji+" „"+text+"“ notiert · "+DEPT[c.dept][2])}
   else{put("shopping",uid(),{text,list:l.id,done:false,at:Date.now()});toast("„"+text+"“ notiert")}}
 async function exportIcs(){
   const fmtD=k=>k.replace(/-/g,""), L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Leeway//Familienboard//DE","CALSCALE:GREGORIAN"];
