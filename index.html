@@ -96,7 +96,7 @@ h2.sec .sp{flex:1}
 .items{display:flex;flex-direction:column;gap:8px;padding:12px}
 .item{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 8px 8px 12px;border-radius:16px;background:var(--surface2);border:2px solid transparent;text-align:left;width:100%}
 .item .ic{font-size:28px;flex:0 0 auto;width:34px;text-align:center}
-.item .tx{flex:1;min-width:0;font-weight:800;font-size:18px;overflow-wrap:break-word;hyphens:auto}
+.item .tx{flex:1;min-width:0;font-weight:800;font-size:17px;line-height:1.25;overflow-wrap:break-word;hyphens:manual}
 .item .tx small{display:block;font-weight:700;font-size:13px;color:var(--muted)}
 .check{width:44px;height:44px;border-radius:14px;border:3px solid var(--pc,var(--accent));display:grid;place-items:center;font-size:24px;flex:0 0 auto;color:#fff}
 .item.done{background:color-mix(in srgb,var(--pc) 12%,var(--surface))}
@@ -158,6 +158,21 @@ h2.sec .sp{flex:1}
 .quick button{display:inline-flex;align-items:center;gap:6px}
 .progress{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-weight:800;color:var(--muted)}
 .progress .bar{flex:1;margin:0;height:10px}
+.slothd{font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 4px 0}
+.slothd.now{color:var(--accent)}
+.later{font-size:14px;font-weight:700;color:var(--muted);padding:8px 10px;border-radius:12px;border:1px dashed var(--line)}
+.bgroup{margin-bottom:14px}
+.bghd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.bghd b{font-size:17px;font-weight:900;flex:1}
+.block small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.week span.multi{font-size:15px;letter-spacing:-2px}
+.preview div.off{opacity:.45}
+.plangrid{display:grid;grid-template-columns:minmax(90px,auto) repeat(7,minmax(34px,1fr)) auto;gap:6px;align-items:center;overflow-x:auto}
+.plangrid .pd{text-align:center;font-weight:800;font-size:13px;color:var(--muted)}
+.plangrid .pm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plangrid .pc{height:44px;border-radius:12px;border:2px solid var(--line);background:var(--surface2);font-size:20px}
+.plangrid .pc.on{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 30%,var(--surface))}
+.plangrid .pr{height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);font-size:13px;font-weight:800;color:var(--muted)}
 /* Dienste */
 .blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .block{min-height:84px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;padding:8px;text-align:center}
@@ -274,7 +289,7 @@ const longDate=d=>DOWL[dow(d)]+", "+d.getDate()+". "+MON[d.getMonth()];
 const shortDate=d=>DOW[dow(d)]+" "+d.getDate()+"."+(d.getMonth()+1)+".";
 const COLORS=["#F0644F","#16A394","#EFA21F","#8A68DF","#3B86E6","#E4579A","#4CA84F","#6B7A90"];
 const EMOJI_PEOPLE=["🦊","🐻","🐱","🐶","🐼","🦁","🐸","🐰","🐯","🦄","🐨","🐵","🐧","🦉","🐢","🐙","🦌","🐺","🐗","🦡","🐿️","🦔","🦇","🦫","🦦","🦨","🐴","🦓","🦒","🐘","🦛","🦏","🐪","🦘","🦥","🦬","🐮","🐷","🐑","🐐","🦙","🐭","🐹","🐔","🦆","🦅","🦢","🦚","🦜","🦩","🐝","🦋","🐞","🐌","🐬","🐳","🦭","🦈","🐠","🐡","🦀","🐊","🦎","🐍","🦖","🦕","🐉"];
-const EMOJI_THINGS=["🍽️","🗑️","🧹","🧺","🛏️","🪴","🐾","🧽","🚿","🍳","🥪","📚","🎒","🦷","🧸","🚲","🛒","⚽","🎵","🏊","🎨","🩺","🎂","🏫","🚗","⭐"];
+const EMOJI_THINGS=["🍽️","🗑️","♻️","🧹","🧽","🧺","👕","🧦","🛏️","🚿","🛁","🪥","🦷","🧼","🚽","🪟","🍳","🥪","🥣","🍴","🍎","🥕","🛒","🎒","📚","✏️","📖","🎹","🎸","🥁","🎨","⚽","🏊","🚲","🧸","🎮","📺","😴","⏰","🌅","🌙","👟","🧥","🧤","🪴","🌷","💧","🐾","🐕","🐈","🐠","🐹","🐦","📰","🍾","📦","🔑","💊","🩺","📞","💌","🎁","🧁","⭐","✅"];
 
 /* ---------- Datenspeicher (geteilt über db, sonst lokal) ---------- */
 const COLS=["members","chores","tasks","shopping","rides","events","occ","lists","stats"];
@@ -302,7 +317,23 @@ const adults=()=>members().filter(m=>m.kind!=="kid");
 /* ---------- Regeln: Dienste, Fahrten, Termine ---------- */
 const RHYTHM={each:"Jedes Mal der Nächste",week:"Jede Woche wechseln","2week":"Alle 2 Wochen wechseln",month:"Jeden Monat wechseln",fixed:"Immer dieselbe Person"};
 const occ=(ref,d)=>S.occ.get(ref+"_"+key(d));
-function choreDue(c,d){return (c.days||[]).includes(dow(d)) && key(d)>=c.start}
+const SLOTS=[["morgen","🌅","Morgens",5,11],["mittag","☀️","Mittags",11,14],["nachmittag","🌤️","Nachmittags",14,18],["abend","🌙","Abends",18,24],["any","🕐","Irgendwann heute",0,24]];
+const SLOT=Object.fromEntries(SLOTS.map(x=>[x[0],x])), SLOT_ORDER=["morgen","mittag","nachmittag","abend"];
+function curSlot(){const h=new Date().getHours();return h<11?"morgen":h<14?"mittag":h<18?"nachmittag":"abend"}
+const MODES={rotate:"Abwechselnd",together:"Alle gemeinsam",plan:"Feste Tage pro Person"};
+function choreDue(c,d){if(key(d)<c.start)return false;if(c.mode==="plan")return((c.plan||{})[dow(d)]||[]).some(id=>member(id));return (c.days||[]).includes(dow(d))}
+function choreBase(c,d){
+  if(c.mode==="together")return (c.rot||[]).filter(id=>member(id));
+  if(c.mode==="plan")return ((c.plan||{})[dow(d)]||[]).filter(id=>member(id));
+  const w=choreWho(c,d,true);return w?[w]:[];
+}
+function choreAssignees(c,d,ignoreOverride){
+  let ids=choreBase(c,d); const o=occ(c.id,d);
+  if(!ignoreOverride&&o){if(o.who&&member(o.who)&&(!c.mode||c.mode==="rotate"))ids=[o.who];if(o.swap)ids=ids.map(id=>o.swap[id]&&member(o.swap[id])?o.swap[id]:id)}
+  return [...new Set(ids)];
+}
+function choreDoneBy(o){if(!o)return {};if(o.doneBy)return o.doneBy;return o.done&&o.by?{[o.by]:true}:{}}
+const isChoreDone=(c,d,m)=>!!choreDoneBy(occ(c.id,d))[m];
 function choreRotIndex(c,d){
   const st=parse(c.start), n=diffDays(st,d);
   if(c.rhythm==="fixed")return 0;
@@ -333,14 +364,15 @@ function timeState(x){ // für heute: past | now | upcoming | allday
 }
 function weekStars(mid){
   const t=today(), mon=addDays(t,-dow(t)), from=key(mon), to=key(addDays(mon,6)); let n=0;
-  for(const o of S.occ.values()) if(o.done&&o.by===mid&&o.date>=from&&o.date<=to)n++;
+  for(const o of S.occ.values()) if(o.date>=from&&o.date<=to&&choreDoneBy(o)[mid])n++;
   for(const x of S.tasks.values()) if(x.done&&x.who===mid&&x.doneOn>=from&&x.doneOn<=to)n++;
   return n;
 }
 
 /* ---------- Zustand der Oberfläche ---------- */
 const TABS=[["heute","☀️","Heute"],["einkauf","📝","Listen"],["dienste","🔁","Dienste"],["fahrten","🚗","Fahrten"],["kalender","📅","Kalender"],["familie","👪","Familie"]];
-const UI={tab:"heute",dayOff:0,calMonth:null,calSel:null,shopDept:"oft",listId:"einkauf",shopMode:false};
+const UI={tab:"heute",dayOff:0,calMonth:null,calSel:null,shopDept:"oft",listId:"einkauf",shopMode:false,allDay:false};
+try{UI.allDay=localStorage.getItem("leeway-allday")==="1"}catch(e){}
 try{const m=localStorage.getItem("leeway-shopmode");UI.shopMode=m?m==="1":innerWidth<700}catch(e){UI.shopMode=innerWidth<700}
 try{const t=localStorage.getItem("leeway-tab");if(t&&TABS.some(x=>x[0]===t))UI.tab=t}catch(e){}
 if(location.hash&&TABS.some(x=>"#"+x[0]===location.hash))UI.tab=location.hash.slice(1);
@@ -381,17 +413,30 @@ function viewHeute(){
     }).join("")+`</div>`;
   } else h+=`<p class="muted" style="margin:0 0 6px;font-weight:700">Keine Termine oder Fahrten.</p>`;
   // Personen-Spalten
-  h+=`<h2 class="sec">✅ Wer macht was</h2><div class="board">`;
+  const focus=isToday&&!UI.allDay, cs=curSlot(), ci=SLOT_ORDER.indexOf(cs);
+  h+=`<h2 class="sec">✅ Wer macht was<span class="sp"></span>${isToday?`<button class="btn soft small" data-act="allday">${UI.allDay?"⏱️ Nur was jetzt dran ist":"👀 Ganzen Tag zeigen"}</button>`:""}</h2>`;
+  if(focus)h+=`<p class="muted" style="margin:-4px 0 10px;font-weight:700">Gerade: ${SLOT[cs][1]} ${SLOT[cs][2]}. Was später dran ist, erscheint zur richtigen Zeit.</p>`;
+  h+=`<div class="board">`;
+  const itemHtml=(i,m)=>`<div class="item ${i.done?"done":""}"><button class="ic" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-hidden="true" tabindex="-1">${esc(i.emoji)}</button><button class="tx" style="text-align:left" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}">${esc(i.title)}${i.sub?`<small>${esc(i.sub)}</small>`:""}</button><button class="check" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-label="${i.done?"Rückgängig":"Erledigt"}">${i.done?"✓":""}</button><button class="more" data-act="itemmenu" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-label="Mehr">⋯</button></div>`;
   for(const m of ms){
     const its=[];
-    for(const c of list("chores")) if(choreDue(c,d)&&choreWho(c,d)===m.id){const o=occ(c.id,d);its.push({t:"c",id:c.id,emoji:c.emoji,title:c.title,done:!!(o&&o.done),sub:o&&o.who?"übernommen":""})}
-    for(const x of list("tasks")) if(x.who===m.id&&(x.date===dk||(isToday&&x.date<dk&&!x.done)))its.push({t:"t",id:x.id,emoji:x.emoji||"📝",title:x.title,done:!!x.done,sub:x.date<dk?"seit "+shortDate(parse(x.date)):""});
-    its.sort((a,b)=>a.done-b.done);
+    for(const c of list("chores")) if(choreDue(c,d)&&choreAssignees(c,d).includes(m.id)){const o=occ(c.id,d);const swapped=o&&((o.who===m.id&&!choreBase(c,d).includes(m.id))||(o.swap&&Object.values(o.swap).includes(m.id)&&!choreBase(c,d).includes(m.id)));its.push({t:"c",id:c.id,emoji:c.emoji,title:c.title,slot:c.slot||"any",done:isChoreDone(c,d,m.id),sub:swapped?"übernommen":""})}
+    for(const x of list("tasks")) if(x.who===m.id&&(x.date===dk||(isToday&&x.date<dk&&!x.done)))its.push({t:"t",id:x.id,emoji:x.emoji||"📝",title:x.title,slot:x.date<dk?"any":(x.slot||"any"),done:!!x.done,sub:x.date<dk?"seit "+shortDate(parse(x.date)):""});
     const done=its.filter(i=>i.done).length, pct=its.length?Math.round(done/its.length*100):0;
     h+=`<section class="col" style="--pc:${esc(m.color)}"><div class="colhead">${avatar(m)}<div style="min-width:0;flex:1"><div class="nm">${esc(m.name)}</div><div class="meta">${its.length?done+" von "+its.length+" erledigt":"Heute frei"}</div><div class="bar"><i style="width:${pct}%"></i></div></div><div class="stars" title="Sterne diese Woche">⭐ ${weekStars(m.id)}</div></div><div class="items">`;
     if(its.length&&done===its.length)h+=`<div class="allgood">Alles geschafft! 🎉</div>`;
-    for(const i of its)h+=`<div class="item ${i.done?"done":""}"><button class="ic" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-hidden="true" tabindex="-1">${esc(i.emoji)}</button><button class="tx" style="text-align:left" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}">${esc(i.title)}${i.sub?`<small>${esc(i.sub)}</small>`:""}</button><button class="check" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-label="${i.done?"Rückgängig":"Erledigt"}">${i.done?"✓":""}</button><button class="more" data-act="itemmenu" data-t="${i.t}" data-id="${esc(i.id)}" data-date="${dk}" aria-label="Mehr">⋯</button></div>`;
+    let shown=0;
+    for(const sl of [...SLOT_ORDER,"any"]){
+      let g=its.filter(i=>i.slot===sl).sort((a,b)=>a.done-b.done); if(!g.length)continue;
+      const si=SLOT_ORDER.indexOf(sl), S0=SLOT[sl];
+      if(focus&&si>ci){h+=`<div class="later">${S0[1]} ${S0[2]}: ${g.length===1?"1 Aufgabe kommt":g.length+" Aufgaben kommen"} später</div>`;continue}
+      let label=S0[1]+" "+S0[2], cls="";
+      if(focus&&si>=0&&si<ci){g=g.filter(i=>!i.done);if(!g.length)continue;label="Noch offen · "+S0[2].toLowerCase()}
+      if(focus&&si===ci){label="Jetzt · "+S0[2];cls="now"}
+      h+=`<div class="slothd ${cls}">${esc(label)}</div>`+g.map(i=>itemHtml(i,m)).join("");shown+=g.length;
+    }
     if(!its.length)h+=`<div class="muted" style="text-align:center;padding:8px;font-weight:700">Nichts zu tun 😌</div>`;
+    else if(!shown&&done<its.length)h+=`<div class="muted" style="text-align:center;padding:8px;font-weight:700">Gerade nichts zu tun 😌</div>`;
     h+=`</div><button class="addrow" data-act="new" data-k="task" data-who="${esc(m.id)}" data-date="${dk}">＋ Aufgabe für ${esc(m.name)}</button></section>`;
   }
   return h+`</div>`;
@@ -493,21 +538,40 @@ function viewShop(l){
   if(done.length)h+=`<div class="dept"><h3>✅ Schon im Wagen · ${done.length}</h3><div class="dlist">${done.map(i=>itemRow(i,true)).join("")}</div></div>`;
   return h+`</div>`;
 }
-const BLOCKS=[["🍽️","Spülmaschine ausräumen",[0,1,2,3,4,5,6],"each"],["🗑️","Müll rausbringen",[1,4],"week"],["🍴","Tisch decken",[0,1,2,3,4,5,6],"each"],["🧸","Zimmer aufräumen",[5],"fixed"],["🧹","Staubsaugen",[5],"week"],["🧺","Wäsche zusammenlegen",[2,5],"each"],["🪴","Pflanzen gießen",[0,3],"week"],["🐾","Haustier füttern",[0,1,2,3,4,5,6],"week"],["🎒","Schultasche packen",[6,0,1,2,3],"fixed"],["🛒","Einkaufen gehen",[4],"2week"]];
+// [Bild, Titel, Tage, Modus, Rhythmus, Tageszeit, Wer: kids|all]
+const BLOCK_GROUPS=[
+ ["🌅","Morgenroutine",true,[["🛏️","Aufstehen & Bett machen",[0,1,2,3,4,5,6],"together","each","morgen","kids"],["👕","Anziehen",[0,1,2,3,4,5,6],"together","each","morgen","kids"],["🥣","Frühstücken",[0,1,2,3,4,5,6],"together","each","morgen","kids"],["🪥","Zähne putzen morgens",[0,1,2,3,4,5,6],"together","each","morgen","kids"],["🎒","Schultasche mitnehmen",[0,1,2,3,4],"together","each","morgen","kids"]]],
+ ["🌙","Abendroutine",true,[["🎒","Schultasche packen",[6,0,1,2,3],"together","each","abend","kids"],["👕","Anziehsachen rauslegen",[6,0,1,2,3],"together","each","abend","kids"],["🧸","Zimmer kurz aufräumen",[0,1,2,3,4,5,6],"together","each","abend","kids"],["😴","Schlafanzug anziehen",[0,1,2,3,4,5,6],"together","each","abend","kids"],["🪥","Zähne putzen abends",[0,1,2,3,4,5,6],"together","each","abend","kids"],["📖","Lesen vor dem Schlafen",[0,1,2,3,4,5,6],"together","each","abend","kids"]]],
+ ["📚","Schule & Lernen",false,[["✏️","Hausaufgaben",[0,1,2,3,4],"together","each","nachmittag","kids"],["📖","Lesen üben",[0,1,2,3,4],"together","each","nachmittag","kids"],["🎹","Instrument üben",[0,1,2,3,4],"together","each","nachmittag","kids"],["📝","Vokabeln lernen",[0,1,2,3,4],"together","each","nachmittag","kids"]]],
+ ["🏠","Küche & Haushalt",false,[["🍽️","Spülmaschine ausräumen",[0,1,2,3,4,5,6],"rotate","each","mittag","all"],["🍽️","Spülmaschine einräumen",[0,1,2,3,4,5,6],"rotate","each","abend","all"],["🍴","Tisch decken",[0,1,2,3,4,5,6],"rotate","each","abend","all"],["🧽","Tisch abräumen",[0,1,2,3,4,5,6],"rotate","each","abend","all"],["🗑️","Müll rausbringen",[1,4],"rotate","week","any","all"],["♻️","Gelben Sack rausstellen",[3],"rotate","2week","abend","all"],["📰","Altpapier wegbringen",[5],"rotate","2week","any","all"],["🍾","Pfandflaschen wegbringen",[5],"rotate","week","any","all"],["🧹","Staubsaugen",[5],"rotate","week","any","all"],["🚿","Bad putzen",[5],"rotate","week","any","all"],["🧺","Wäsche zusammenlegen",[2,5],"rotate","each","any","all"],["👕","Wäsche aufhängen",[1,4],"rotate","each","any","all"],["🛏️","Betten beziehen",[5],"rotate","2week","any","all"],["🧸","Zimmer aufräumen",[5],"together","each","any","kids"],["🛒","Einkaufen gehen",[4],"rotate","2week","nachmittag","all"]]],
+ ["🐾","Tiere & Pflanzen",false,[["🪴","Pflanzen gießen",[0,3],"rotate","week","any","all"],["🐾","Haustier füttern",[0,1,2,3,4,5,6],"rotate","week","morgen","all"],["🐕","Mit dem Hund rausgehen",[0,1,2,3,4,5,6],"rotate","each","nachmittag","all"],["🐈","Katzenklo sauber machen",[0,1,2,3,4,5,6],"rotate","week","any","all"],["🐠","Fische füttern",[0,1,2,3,4,5,6],"rotate","week","morgen","all"]]]
+];
+const BLOCKS=BLOCK_GROUPS.flatMap(g=>g[3]);
+function blockData(b){const kids=members().filter(m=>m.kind==="kid").map(m=>m.id);return{emoji:b[0],title:b[1],days:b[2].slice(),mode:b[3],rhythm:b[4],slot:b[5],rot:b[6]==="kids"&&kids.length?kids:members().map(m=>m.id),plan:{}}}
+function choreSummary(c){
+  const days=(c.days||[]).length===7?"täglich":(c.days||[]).slice().sort().map(i=>DOW[i]).join(", ");
+  const sl=SLOT[c.slot||"any"]; const when=sl[0]==="any"?"🕐 irgendwann":sl[1]+" "+sl[2].toLowerCase();
+  if(c.mode==="plan")return when+" · feste Tage pro Person";
+  if(c.mode==="together")return when+" · "+days+" · alle gemeinsam";
+  return when+" · "+days+" · "+(RHYTHM[c.rhythm]||"");
+}
 function viewDienste(){
   const t=today();
-  let h=`<h2 class="sec">🧩 Neuer Dienst aus Bausteinen</h2><div class="blocks"><button class="block new" data-act="new" data-k="chore"><span class="x">＋</span>Eigener Dienst</button>`+BLOCKS.map((b,i)=>`<button class="block" data-act="block" data-i="${i}"><span class="x">${b[0]}</span>${esc(b[1])}</button>`).join("")+`</div>`;
-  const cs=list("chores").sort((a,b)=>String(a.title).localeCompare(b.title));
-  h+=`<h2 class="sec">🔁 Wiederkehrende Dienste</h2>`;
+  let h=`<h2 class="sec">🧩 Neuer Dienst aus Bausteinen<span class="sp"></span><button class="btn small" data-act="new" data-k="chore">＋ Eigener Dienst</button></h2>`;
+  BLOCK_GROUPS.forEach((g,gi)=>{
+    let off=BLOCK_GROUPS.slice(0,gi).reduce((n,x)=>n+x[3].length,0);
+    h+=`<div class="bgroup"><div class="bghd"><b>${g[0]} ${esc(g[1])}</b>${g[2]?`<button class="btn soft small" data-act="pack" data-g="${gi}">＋ Ganze ${esc(g[1])} für die Kinder</button>`:""}</div><div class="blocks">`+g[3].map((b,i)=>`<button class="block" data-act="block" data-i="${off+i}"><span class="x">${b[0]}</span>${esc(b[1])}<small>${SLOT[b[5]][1]} ${esc(SLOT[b[5]][2])}</small></button>`).join("")+`</div></div>`;
+  });
+  const cs=list("chores").sort((a,b)=>SLOT_ORDER.concat("any").indexOf(a.slot||"any")-SLOT_ORDER.concat("any").indexOf(b.slot||"any")||String(a.title).localeCompare(b.title));
+  h+=`<h2 class="sec">🔁 Eure Dienste</h2>`;
   if(!cs.length)return h+`<div class="empty">Noch keine Dienste. Tippe oben auf einen Baustein.</div>`;
   const mon=addDays(t,-dow(t));
   h+=`<div class="chores">`+cs.map(c=>{
-    const days=(c.days||[]).length===7?"täglich":(c.days||[]).slice().sort().map(i=>DOW[i]).join(", ");
-    const rot=(c.rot||[]).map(member).filter(Boolean);
+    const ppl=c.mode==="plan"?[...new Set(Object.values(c.plan||{}).flat())].map(member).filter(Boolean):(c.rot||[]).map(member).filter(Boolean);
     let wk=`<div class="week">`;
-    for(let i=0;i<7;i++){const d=addDays(mon,i);const due=choreDue(c,d);const w=due?member(choreWho(c,d)):null;const o=occ(c.id,d);wk+=`<div class="${key(d)===key(t)?"today":""} ${o&&o.done?"ok":""}">${DOW[i]}<span>${due?(w?esc(w.emoji):"❔"):"·"}</span>${o&&o.done?"✓":""}</div>`}
+    for(let i=0;i<7;i++){const d=addDays(mon,i);const due=choreDue(c,d);const as=due?choreAssignees(c,d):[];const db=choreDoneBy(occ(c.id,d));const allDone=as.length&&as.every(x=>db[x]);wk+=`<div class="${key(d)===key(t)?"today":""} ${allDone?"ok":""}">${DOW[i]}<span class="${as.length>1?"multi":""}">${due?(as.length?as.map(id=>esc(member(id).emoji)).join(""):"❔"):"·"}</span>${allDone?"✓":""}</div>`}
     wk+=`</div>`;
-    return `<div class="chore"><div class="hd"><span class="x">${esc(c.emoji)}</span><div style="flex:1;min-width:0"><b>${esc(c.title)}</b><small>${esc(days)} · ${esc(RHYTHM[c.rhythm]||"")}</small></div><button class="btn soft small" data-act="edit" data-k="chore" data-id="${esc(c.id)}">Bearbeiten</button></div><div class="who">${rot.map(m=>avatar(m,true)).join("")||'<span class="muted">Niemand eingeteilt</span>'}</div>${wk}</div>`;
+    return `<div class="chore"><div class="hd"><span class="x">${esc(c.emoji)}</span><div style="flex:1;min-width:0"><b>${esc(c.title)}</b><small>${esc(choreSummary(c))}</small></div><button class="btn soft small" data-act="edit" data-k="chore" data-id="${esc(c.id)}">Bearbeiten</button></div><div class="who">${ppl.map(m=>avatar(m,true)).join("")||'<span class="muted">Niemand eingeteilt</span>'}</div>${wk}</div>`;
   }).join("")+`</div>`;
   return h;
 }
@@ -581,8 +645,8 @@ function render(){
 let F=null;
 const memberOpts=()=>members().map(m=>[m.id,m.emoji+" "+m.name,m.color]);
 const SPECS={
-  chore:{title:"Dienst",nw:"Neuer Dienst",fields:[["title","text","Was ist zu tun?"],["emoji","emoji","Bild",EMOJI_THINGS],["rot","chips","Wer macht mit? (Reihenfolge = Tippen)",memberOpts,{multi:true,ordered:true}],["days","days","An welchen Tagen?"],["rhythm","chips","Wer ist wann dran?",()=>Object.entries(RHYTHM)],["_prev","preview","So sieht es aus"]]},
-  task:{title:"Aufgabe",nw:"Neue Aufgabe",fields:[["title","text","Was ist zu tun?"],["emoji","emoji","Bild",EMOJI_THINGS],["who","chips","Für wen?",memberOpts],["date","date","Wann?"]]},
+  chore:{title:"Dienst",nw:"Neuer Dienst",fields:[["title","text","Was ist zu tun?"],["emoji","emoji","Bild",EMOJI_THINGS],["slot","slot","Wann am Tag?"],["mode","chips","Wer macht es?",()=>Object.entries(MODES)],["rot","chips","Wer wechselt sich ab? (Reihenfolge = Tippen)",memberOpts,{multi:true,ordered:true,show:d=>(d.mode||"rotate")==="rotate"}],["rot","chips","Wer macht es? (alle Ausgewählten)",memberOpts,{multi:true,show:d=>d.mode==="together"}],["days","days","An welchen Tagen?",null,{show:d=>d.mode!=="plan"}],["rhythm","chips","Wie oft wird gewechselt?",()=>Object.entries(RHYTHM),{show:d=>(d.mode||"rotate")==="rotate"}],["plan","plan","Wer macht es an welchem Tag?",null,{show:d=>d.mode==="plan"}],["_prev","preview","So sieht die Woche aus"]]},
+  task:{title:"Aufgabe",nw:"Neue Aufgabe",fields:[["title","text","Was ist zu tun?"],["emoji","emoji","Bild",EMOJI_THINGS],["who","chips","Für wen?",memberOpts],["date","date","Wann?"],["slot","slot","Tageszeit"]]},
   ride:{title:"Fahrt",nw:"Neue Fahrt",fields:[["title","text","Wohin / was?"],["emoji","emoji","Bild",["🚗","⚽","🏊","🎵","🎨","🏫","🩺","🎂","🛝","🐴","🥋","🩰"]],["date","date","Datum"],["time","time","Beginn"],["end","time","Ende / Abholung (optional)"],["_dur","dur","Oder Dauer antippen"],["repeat","chips","Wie oft?",()=>[["none","Einmal"],["weekly","Jede Woche"]]],["kids","chips","Wer wird gefahren?",memberOpts,{multi:true}],["driver","chips","Wer fährt?",()=>[["","Noch offen"],...adults().map(m=>[m.id,m.emoji+" "+m.name,m.color])]],["place","text","Ort (optional)"]]},
   event:{title:"Termin",nw:"Neuer Termin",fields:[["title","text","Was steht an?"],["emoji","emoji","Bild",["📅","🎂","🏫","🩺","🦷","🎉","✈️","👵","⚽","🎵","🍽️","🎄"]],["date","date","Datum"],["time","time","Beginn (leer = ganztags)"],["end","time","Ende"],["_dur","dur","Oder Dauer antippen"],["who","chips","Wer? (nichts gewählt = alle)",memberOpts,{multi:true}],["repeat","chips","Wiederholen",()=>[["none","Nein"],["weekly","Jede Woche"],["yearly","Jedes Jahr"]]]]},
   list:{title:"Liste",nw:"Neue Liste",fields:[["_tpl","tpl","Vorlage"],["name","text","Name der Liste"],["emoji","emoji","Bild",["📝","🛒","🔨","🎁","🎄","🧳","✅","🎂","🏡","🌱","📚","🎮","🍽️","🧸","💊","⭐"]],["kind","chips","Art",()=>[["plain","Einfache Liste"],["shop","Mit Supermarkt-Abteilungen"]]],["_pin","pin","Kinderschutz"]]},
@@ -590,8 +654,8 @@ const SPECS={
 };
 function defaults(k,ds){
   const t=key(today());
-  if(k==="chore")return{title:"",emoji:"🍽️",rot:members().map(m=>m.id),days:[0,1,2,3,4,5,6],rhythm:"each",start:key(addDays(today(),-dow(today())))};
-  if(k==="task")return{title:"",emoji:"📝",who:ds.who||(members()[0]||{}).id||"",date:ds.date||t,done:false};
+  if(k==="chore")return{title:"",emoji:"🍽️",rot:members().map(m=>m.id),days:[0,1,2,3,4,5,6],rhythm:"each",slot:"any",mode:"rotate",plan:{},start:key(addDays(today(),-dow(today())))};
+  if(k==="task")return{title:"",emoji:"📝",slot:"any",who:ds.who||(members()[0]||{}).id||"",date:ds.date||t,done:false};
   if(k==="ride")return{title:"",emoji:"⚽",date:ds.date||t,time:"16:00",end:"17:30",repeat:"weekly",kids:members().filter(m=>m.kind==="kid").map(m=>m.id),driver:"",place:""};
   if(k==="event")return{title:"",emoji:"📅",date:ds.date||t,time:"",end:"",who:[],repeat:"none"};
   if(k==="list")return{name:"",emoji:"📝",kind:"plain",sugg:[],pin:"",order:list("lists").length};
@@ -610,7 +674,8 @@ function renderSheet(first){
   if(F.k==="shopmenu"){const i=S.shopping.get(F.id);if(!i)return closeSheet();const cd=i.dept||classify(i.text).dept;$("#sheetRoot").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true"><h2>${esc(i.text)}<span class="sp"></span><button class="more" data-act="close" aria-label="Schließen">✕</button></h2><div class="fld"><div class="lb">In welche Abteilung?</div><div class="chips">${DEPTS.map(d=>`<button class="chip ${cd===d[0]?"on":""}" data-act="setdept" data-v="${d[0]}">${d[1]} ${esc(d[2])}</button>`).join("")}</div></div></div></div>`;return}
   const sp=SPECS[F.k], d=F.d;
   let h=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${sp.title}"><h2>${F.id?"✎ "+sp.title+" bearbeiten":"＋ "+sp.nw}<span class="sp"></span><button class="more" data-act="close" aria-label="Schließen">✕</button></h2>`;
-  for(const [fk,type,label,opts,o={}] of sp.fields){
+  for(const [fk,type,label,opts,oo] of sp.fields){
+    const o=oo||{}; if(o.show&&!o.show(d))continue;
     h+=`<div class="fld">`;
     if(type==="text")h+=`<label for="f_${fk}">${label}</label><input type="text" id="f_${fk}" data-f="${fk}" value="${esc(d[fk])}" autocomplete="off">`;
     else if(type==="date"){const t=today();h+=`<div class="lb">${label}</div><div class="chips" style="margin-bottom:8px">${[0,1,2].map(i=>{const k=key(addDays(t,i));return `<button class="chip ${d[fk]===k?"on":""}" data-act="fset" data-f="${fk}" data-v="${k}">${i===0?"Heute":i===1?"Morgen":"Übermorgen"}</button>`}).join("")}</div><input type="date" id="f_${fk}" data-f="${fk}" value="${esc(d[fk])}">`}
@@ -622,6 +687,8 @@ function renderSheet(first){
     else if(type==="dur"){const s0=toMin(d.time),cur=s0!=null&&d.end?toMin(d.end)-s0:null;h+=`<div class="lb">${label}</div><div class="chips">${[30,45,60,90,120,180].map(m=>`<button class="chip ${cur===m?"on":""}" data-act="dur" data-v="${m}">${dur(m)}</button>`).join("")}</div>${s0==null?'<p class="muted" style="font-weight:700;margin:6px 0 0">Erst Beginn wählen.</p>':""}`}
     else if(type==="tpl"){if(F.id){h+=`</div>`;continue}h+=`<div class="lb">${label}</div><div class="chips">${LIST_TPL.map((t,i)=>`<button class="chip ${F.tpl===i?"on":""}" data-act="listtpl" data-i="${i}">${t[0]} ${esc(t[1])}</button>`).join("")}</div>`}
     else if(type==="pin"){const has=!!d.pin&&!d.pinRemove;h+=`<div class="lb">${label}</div><div class="chips" style="margin-bottom:8px"><button class="chip ${has||d.pinWant||d.pinNew?"":"on"}" data-act="pinoff">Ohne PIN</button><button class="chip ${has||d.pinNew||d.pinWant?"on":""}" data-act="pinon">🔒 Mit PIN</button></div>${(d.pinWant||(has&&d.pinChange))?`<input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="f_pinNew" data-f="pinNew" value="${esc(d.pinNew||"")}" placeholder="4 Ziffern" autocomplete="off">`:""}${has&&!d.pinChange?`<p class="muted" style="font-weight:700;margin:6px 0 0">PIN ist gesetzt. <button class="chip" data-act="pinchange" style="min-height:40px">PIN ändern</button></p>`:""}<p class="muted" style="font-weight:700;margin:6px 0 0">Schützt vor neugierigen Kinderaugen. Ist kein Tresor: Erwachsene mit Zugang zum Board könnten die Daten technisch trotzdem auslesen.</p>`}
+    else if(type==="slot")h+=`<div class="lb">${label}</div><div class="chips">${SLOTS.map(x=>`<button class="chip ${(d[fk]||"any")===x[0]?"on":""}" data-act="fset" data-f="${fk}" data-v="${x[0]}">${x[1]} ${esc(x[2])}</button>`).join("")}</div>`;
+    else if(type==="plan"){const pl=d.plan||{};h+=`<div class="lb">${label}</div><div class="plangrid" style="--n:${members().length}"><span></span>${DOW.map(x=>`<span class="pd">${x}</span>`).join("")}<span></span>${members().map(m=>`<span class="pm">${esc(m.emoji)} ${esc(m.name)}</span>${DOW.map((x,i)=>{const on=(pl[i]||[]).includes(m.id);return `<button class="pc ${on?"on":""}" style="--pc:${esc(m.color)}" data-act="plantog" data-m="${esc(m.id)}" data-v="${i}" aria-label="${esc(m.name)} am ${DOWL[i]}">${on?esc(m.emoji):""}</button>`}).join("")}<button class="pr" data-act="planrow" data-m="${esc(m.id)}">alle</button>`).join("")}</div><p class="muted" style="font-weight:700;margin:6px 0 0">Tippe die Tage an, an denen die Person dran ist. Mehrere Personen am selben Tag sind möglich.</p>`}
     else if(type==="preview")h+=`<div class="lb">${label}</div>${chorePreview(d)}`;
     h+=`</div>`;
   }
@@ -633,13 +700,13 @@ function renderSheet(first){
 }
 function chorePreview(d){
   const c={...d,id:"_p",start:d.start||key(today())}; const t=today(); let out=[];
-  for(let i=0;i<21&&out.length<7;i++){const x=addDays(t,i);if(!choreDue(c,x))continue;const w=member(choreWho(c,x,true));out.push(`<div><span>${w?esc(w.emoji):"❔"}</span>${i===0?"Heute":esc(shortDate(x))}</div>`)}
-  return `<div class="preview">${out.join("")||'<span class="muted">Wähle Tage und Personen.</span>'}</div>`;
+  for(let i=0;i<7;i++){const x=addDays(t,i);if(!choreDue(c,x)){out.push(`<div class="off"><span>·</span>${i===0?"Heute":esc(DOW[dow(x)])}</div>`);continue}const as=choreAssignees(c,x,true).map(member).filter(Boolean);out.push(`<div><span>${as.length?as.map(m=>esc(m.emoji)).join(""):"❔"}</span>${i===0?"Heute":esc(DOW[dow(x)])}</div>`)}
+  return `<div class="preview">${out.join("")}</div>`;
 }
 function renderItemMenu(){
   const {t,id,date}=F; const d=parse(date); let h="";
-  if(t==="c"){const c=S.chores.get(id);if(!c)return closeSheet();const cur=choreWho(c,d);
-    h=`<h2>${esc(c.emoji)} ${esc(c.title)}<span class="sp"></span><button class="more" data-act="close" aria-label="Schließen">✕</button></h2><div class="fld"><div class="lb">Wer übernimmt am ${esc(shortDate(d))}?</div><div class="chips">${members().map(m=>`<button class="chip ${m.id===cur?"on":""}" style="--pc:${esc(m.color)}" data-act="override" data-m="${esc(m.id)}">${esc(m.emoji+" "+m.name)}</button>`).join("")}</div><p class="muted" style="font-weight:700">Gilt nur für diesen Tag. Die Rotation läuft danach normal weiter.</p></div><div class="actions"><button class="btn soft" data-act="edit" data-k="chore" data-id="${esc(id)}">Dienst bearbeiten</button><span class="sp"></span><button class="btn" data-act="close">Fertig</button></div>`}
+  if(t==="c"){const c=S.chores.get(id);if(!c)return closeSheet();const cur=F.m;const fromM=member(F.m);
+    h=`<h2>${esc(c.emoji)} ${esc(c.title)}<span class="sp"></span><button class="more" data-act="close" aria-label="Schließen">✕</button></h2><div class="fld"><div class="lb">Wer übernimmt am ${esc(shortDate(d))}${fromM?" für "+esc(fromM.name):""}?</div><div class="chips">${members().map(m=>`<button class="chip ${m.id===cur?"on":""}" style="--pc:${esc(m.color)}" data-act="override" data-m="${esc(m.id)}">${esc(m.emoji+" "+m.name)}</button>`).join("")}</div><p class="muted" style="font-weight:700">Gilt nur für diesen Tag. Danach läuft alles wie geplant weiter.</p></div><div class="actions"><button class="btn soft" data-act="edit" data-k="chore" data-id="${esc(id)}">Dienst bearbeiten</button><span class="sp"></span><button class="btn" data-act="close">Fertig</button></div>`}
   else {const x=S.tasks.get(id);if(!x)return closeSheet();
     h=`<h2>${esc(x.emoji||"📝")} ${esc(x.title)}<span class="sp"></span><button class="more" data-act="close" aria-label="Schließen">✕</button></h2><div class="fld"><div class="lb">Auf morgen schieben oder weitergeben</div><div class="chips"><button class="chip" data-act="taskmove">➡️ Auf morgen</button>${members().map(m=>`<button class="chip ${m.id===x.who?"on":""}" style="--pc:${esc(m.color)}" data-act="taskwho" data-m="${esc(m.id)}">${esc(m.emoji+" "+m.name)}</button>`).join("")}</div></div><div class="actions"><button class="btn soft" data-act="edit" data-k="task" data-id="${esc(id)}">Bearbeiten</button><span class="sp"></span><button class="btn" data-act="close">Fertig</button></div>`}
   $("#sheetRoot").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`;
@@ -649,7 +716,11 @@ function saveForm(){
   const titleKey=F.k==="member"||F.k==="list"?"name":"title";
   if(!String(d[titleKey]||"").trim()){toast(F.k==="member"||F.k==="list"?"Bitte einen Namen eingeben.":"Bitte kurz eintragen, worum es geht.");const i=$("#f_"+titleKey);if(i)i.focus();return}
   d[titleKey]=String(d[titleKey]).trim().slice(0,80);
-  if(F.k==="chore"&&!(d.days||[]).length){toast("Bitte mindestens einen Tag wählen.");return}
+  if(F.k==="chore"){
+    d.mode=d.mode||"rotate";
+    if(d.mode==="plan"){const pl={};for(let i=0;i<7;i++){const v=((d.plan||{})[i]||[]).filter(id=>member(id));if(v.length)pl[i]=v}d.plan=pl;d.days=Object.keys(pl).map(Number);if(!d.days.length){toast("Bitte im Wochenplan mindestens einen Tag antippen.");return}}
+    else{if(!(d.days||[]).length){toast("Bitte mindestens einen Tag wählen.");return}if(!(d.rot||[]).length){toast("Bitte mindestens eine Person wählen.");return}}
+  }
   if((F.k==="event"||F.k==="ride")&&d.end&&(!d.time||toMin(d.end)<=toMin(d.time))){toast(d.time?"Das Ende liegt vor dem Beginn.":"Bitte auch einen Beginn eintragen.");return}
   if((F.k==="task")&&!d.who){toast("Bitte eine Person wählen.");return}
   const col=COLMAP[F.k];
@@ -713,21 +784,27 @@ document.addEventListener("click",e=>{
     case "tab":UNL.clear();UI.tab=ds.v;try{localStorage.setItem("leeway-tab",ds.v)}catch(_){}try{history.replaceState(null,"","#"+ds.v)}catch(_){}render();scrollTo(0,0);break;
     case "day":UI.dayOff=ds.v==="0"?0:UI.dayOff+Number(ds.v);render();break;
     case "toggle":{
-      if(ds.t==="c"){const k=ds.id+"_"+ds.date,o=S.occ.get(k)||{ref:ds.id,date:ds.date};const done=!o.done;put("occ",k,{...o,ref:ds.id,date:ds.date,done,by:done?ds.m:""});if(done){burst(e.clientX,e.clientY,"⭐");pruneOcc()}}
+      if(ds.t==="c"){const k=ds.id+"_"+ds.date,o=S.occ.get(k)||{ref:ds.id,date:ds.date},c=S.chores.get(ds.id);if(!c)break;const db={...choreDoneBy(o)};const now=!db[ds.m];if(now)db[ds.m]=true;else delete db[ds.m];const as=choreAssignees(c,parse(ds.date));put("occ",k,{...o,ref:ds.id,date:ds.date,doneBy:db,done:as.length>0&&as.every(x=>db[x]),by:""});if(now){burst(e.clientX,e.clientY,"⭐");pruneOcc()}}
       else{const x=S.tasks.get(ds.id);if(!x)break;const done=!x.done;put("tasks",x.id,{...x,done,doneOn:done?key(today()):""});if(done)burst(e.clientX,e.clientY,"⭐")}
       break}
-    case "itemmenu":F={k:"itemmenu",t:ds.t,id:ds.id,date:ds.date};renderSheet();break;
-    case "override":{const k=F.id+"_"+F.date,o=S.occ.get(k)||{ref:F.id,date:F.date,done:false};put("occ",k,{...o,who:ds.m});toast("Für diesen Tag übernommen");closeSheet();break}
+    case "itemmenu":F={k:"itemmenu",t:ds.t,id:ds.id,date:ds.date,m:ds.m};renderSheet();break;
+    case "override":{const k=F.id+"_"+F.date,o=S.occ.get(k)||{ref:F.id,date:F.date,done:false},c=S.chores.get(F.id);if(!c)break;
+      const base=choreBase(c,parse(F.date));const swap={...(o.swap||{})};let orig=Object.keys(swap).find(x=>swap[x]===F.m)||F.m;if(o.who===F.m&&base.length===1)orig=base[0];
+      if(ds.m===orig)delete swap[orig];else swap[orig]=ds.m;put("occ",k,{...o,who:"",swap});toast(ds.m===F.m?"Bleibt wie geplant":"Für diesen Tag übernommen");closeSheet();break}
     case "taskmove":{const x=S.tasks.get(F.id);if(x)put("tasks",x.id,{...x,date:key(addDays(parse(F.date),1)),done:false});toast("Auf morgen geschoben");closeSheet();break}
     case "taskwho":{const x=S.tasks.get(F.id);if(x)put("tasks",x.id,{...x,who:ds.m});closeSheet();break}
     case "rideday":{const r=S.rides.get(ds.id);if(!r)break;UI.tab="fahrten";render();break}
     case "setdriver":{const k=ds.id+"_"+ds.date,r=S.rides.get(ds.id),cur=rideDriver(r,parse(ds.date)),o=S.occ.get(k)||{ref:ds.id,date:ds.date};put("occ",k,{...o,driver:cur===ds.m?"":ds.m});break}
     case "new":openForm(ds.k,null,{date:ds.date,who:ds.who});break;
     case "edit":openForm(ds.k,ds.id);break;
-    case "block":{const b=BLOCKS[Number(ds.i)];openForm("chore");Object.assign(F.d,{emoji:b[0],title:b[1],days:b[2].slice(),rhythm:b[3]});renderSheet();break}
+    case "block":{const b=BLOCKS[Number(ds.i)];openForm("chore");Object.assign(F.d,blockData(b));renderSheet();break}
+    case "pack":{const g=BLOCK_GROUPS[Number(ds.g)];let n=0;for(const b of g[3]){if(list("chores").some(c=>c.title===b[1]))continue;put("chores",uid(),{...blockData(b),start:key(addDays(today(),-dow(today()))),created:Date.now()});n++}toast(n?g[1]+": "+n+" Dienste angelegt":"Ist schon komplett angelegt");break}
+    case "allday":UI.allDay=!UI.allDay;try{localStorage.setItem("leeway-allday",UI.allDay?"1":"0")}catch(_){}render();break;
+    case "plantog":{const i=Number(ds.v),pl=F.d.plan=F.d.plan||{},arr=pl[i]=(pl[i]||[]).slice();const j=arr.indexOf(ds.m);j>=0?arr.splice(j,1):arr.push(ds.m);pl[i]=arr;renderSheet();break}
+    case "planrow":{const pl=F.d.plan=F.d.plan||{};const all=[0,1,2,3,4,5,6].every(i=>(pl[i]||[]).includes(ds.m));for(let i=0;i<7;i++){const arr=(pl[i]||[]).filter(x=>x!==ds.m);if(!all)arr.push(ds.m);pl[i]=arr}renderSheet();break}
     case "close":closeSheet();break;
     case "scrim":closeSheet();break;
-    case "fset":F.d[ds.f]=ds.v;renderSheet();break;
+    case "fset":{if(F.k==="chore"&&ds.f==="mode"&&ds.v==="plan"&&!Object.values(F.d.plan||{}).some(a=>a&&a.length)){const c={...F.d,id:"_p",start:F.d.start||key(today())},mon=addDays(today(),-dow(today())),pl={};for(let i=0;i<7;i++){const x=addDays(mon,i);if(choreDue(c,x))pl[i]=choreAssignees(c,x,true)}F.d.plan=pl}F.d[ds.f]=ds.v;renderSheet();break}
     case "ftog":{const arr=F.d[ds.f]=F.d[ds.f]||[];const i=arr.indexOf(ds.v);i>=0?arr.splice(i,1):arr.push(ds.v);renderSheet();break}
     case "daytog":{const v=Number(ds.v),arr=F.d.days=F.d.days||[];const i=arr.indexOf(v);i>=0?arr.splice(i,1):arr.push(v);renderSheet();break}
     case "days":F.d.days=ds.v==="all"?[0,1,2,3,4,5,6]:ds.v==="wd"?[0,1,2,3,4]:[5,6];renderSheet();break;
