@@ -1,7 +1,7 @@
 // Live-Synchronisation über Supabase: eine Tabelle "board", Änderungen kommen per Realtime.
 window.FamilySync = (function () {
   const cfg = window.FAMILY_CONFIG || {};
-  const ready = !!(cfg.supabaseUrl && cfg.supabaseAnonKey && cfg.familyEmail && window.supabase);
+  const ready = !!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
   const sb = ready ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
     auth: { persistSession: true, autoRefreshToken: true, storageKey: "leeway-familienboard-auth" }
   }) : null;
@@ -11,8 +11,9 @@ window.FamilySync = (function () {
     const { data } = await sb.auth.getSession();
     return data.session;
   }
-  async function login(password) {
-    const { error } = await sb.auth.signInWithPassword({ email: cfg.familyEmail, password });
+  const needEmail = !cfg.familyEmail;
+  async function login(email, password) {
+    const { error } = await sb.auth.signInWithPassword({ email: cfg.familyEmail || email, password });
     if (error) throw error;
   }
   async function logout() {
@@ -44,5 +45,5 @@ window.FamilySync = (function () {
     if (error) throw error;
   }
   function onAuth(cb) { if (sb) sb.auth.onAuthStateChange(cb); }
-  return { ready, session, login, logout, loadAll, subscribe, set, remove, onAuth };
+  return { ready, needEmail, session, login, logout, loadAll, subscribe, set, remove, onAuth };
 })();

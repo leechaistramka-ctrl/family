@@ -250,7 +250,7 @@ h2.sec .sp{flex:1}
 </div>
 <div id="sheetRoot"></div>
 
-<script src="vendor/supabase-2.45.4.js"></script>
+<script src="vendor/supabase-2.118.0.js"></script>
 <script src="config.js"></script>
 <script src="sync.js"></script>
 <script>
@@ -780,13 +780,14 @@ function startLocal(why){
 }
 /* ---------- Live-Sync (Supabase) ---------- */
 function viewLogin(){
-  return `<div class="card lockcard login" style="max-width:440px"><div class="big">🏡</div><h2 class="sec" style="justify-content:center">Familienboard</h2><p class="muted" style="font-weight:700">Einmal mit dem Familien-Passwort anmelden. Danach bleibt dieses Gerät angemeldet.</p><form id="loginForm" style="text-align:left"><label class="muted" for="loginPw" style="font-weight:800;font-size:14px;letter-spacing:.05em;text-transform:uppercase">Familien-Passwort</label><input type="password" id="loginPw" autocomplete="current-password" enterkeyhint="go" required><button class="btn" type="submit" style="width:100%" id="loginBtn">Anmelden</button></form><p class="muted" id="loginMsg" style="font-weight:700;min-height:1.4em;margin:10px 0 0"></p></div>`;
+  return `<div class="card lockcard login" style="max-width:440px"><div class="big">🏡</div><h2 class="sec" style="justify-content:center">Familienboard</h2><p class="muted" style="font-weight:700">Einmal mit dem Familien-Konto anmelden. Danach bleibt dieses Gerät angemeldet.</p><form id="loginForm" style="text-align:left">${FamilySync.needEmail?`<label class="muted" for="loginEmail" style="font-weight:800;font-size:14px;letter-spacing:.05em;text-transform:uppercase">E-Mail</label><input type="email" id="loginEmail" autocomplete="username" inputmode="email" autocapitalize="off" required value="${esc(lastEmail())}">`:""}<label class="muted" for="loginPw" style="font-weight:800;font-size:14px;letter-spacing:.05em;text-transform:uppercase">Familien-Passwort</label><input type="password" id="loginPw" autocomplete="current-password" enterkeyhint="go" required><button class="btn" type="submit" style="width:100%" id="loginBtn">Anmelden</button></form><p class="muted" id="loginMsg" style="font-weight:700;min-height:1.4em;margin:10px 0 0"></p></div>`;
 }
+function lastEmail(){try{return localStorage.getItem("leeway-login-email")||""}catch(e){return ""}}
 async function doLogin(){
-  const pw=$("#loginPw").value, b=$("#loginBtn"), m=$("#loginMsg"); if(!pw)return;
+  const pw=$("#loginPw").value, em=$("#loginEmail")?$("#loginEmail").value.trim():"", b=$("#loginBtn"), m=$("#loginMsg"); if(!pw||(FamilySync.needEmail&&!em))return;
   b.disabled=true; m.textContent="Melde an …";
-  try{await FamilySync.login(pw);m.textContent="";await connect()}
-  catch(e){b.disabled=false;m.textContent=e&&e.status===400?"Das Passwort stimmt nicht.":"Anmeldung gerade nicht möglich. Ist das Internet da?";$("#loginPw").select()}
+  try{await FamilySync.login(em,pw);m.textContent="";try{if(em)localStorage.setItem("leeway-login-email",em)}catch(_){}await connect()}
+  catch(e){b.disabled=false;m.textContent=e&&e.status===400?(FamilySync.needEmail?"E-Mail oder Passwort stimmt nicht.":"Das Passwort stimmt nicht."):"Anmeldung gerade nicht möglich. Ist das Internet da?";$("#loginPw").select()}
 }
 function isAuthErr(e){return e&&(e.status===401||e.code==="PGRST301"||/jwt/i.test(e.message||""))}
 function syncFail(e,msg){if(isAuthErr(e)){mode="login";render();toast("Bitte neu anmelden.")}else{toast(msg);reload().catch(()=>{})}}
