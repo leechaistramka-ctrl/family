@@ -15,11 +15,11 @@ Das Familienboard als eigene Webseite: Tablet als Startbildschirm, Handys der Er
 3. Links **SQL Editor** öffnen, den kompletten Inhalt von [`supabase/schema.sql`](supabase/schema.sql) einfügen und auf **Run** klicken.
 4. Links **Authentication → Users → Add user → Create new user**. Eine E-Mail-Adresse und ein gutes Familien-Passwort eintragen, Haken bei **Auto Confirm User** setzen. Dieses Passwort tippt ihr später auf jedem Gerät einmal ein.
 5. Unter **Authentication → Sign In / Providers** den Schalter **Allow new users to sign up** ausschalten und speichern. So kann sich niemand sonst ein Konto anlegen.
-6. Unter **Project Settings → API Keys** (bzw. **Data API**) die **Project URL** und den **anon / public**-Schlüssel kopieren und zusammen mit der E-Mail aus Schritt 4 in [`config.js`](config.js) eintragen.
+6. Unter **Project Settings → API Keys** (bzw. **Data API**) die **Project URL** und den **anon / public**-Schlüssel kopieren und in [`config.js`](config.js) eintragen. Die E-Mail aus Schritt 4 wird beim Anmelden eingetippt und muss nicht ins Repo.
 
 Wichtig: Der `anon`-Schlüssel darf öffentlich sein. Den `service_role`- bzw. `secret`-Schlüssel niemals eintragen oder weitergeben.
 
-Hinweis: Das Repo ist öffentlich, also ist auch die E-Mail in `config.js` sichtbar. Sie muss kein echtes Postfach sein, eine ausgedachte Adresse wie `familie@example.com` funktioniert ebenso. Geschützt wird das Board durch das Passwort.
+Hinweis: Das Repo ist öffentlich. Deshalb steht die E-Mail des Familien-Kontos nicht in `config.js`, sondern wird beim ersten Anmelden auf jedem Gerät zusammen mit dem Passwort eingetippt. Der Browser merkt sich beides.
 
 ## Geräte einrichten
 
