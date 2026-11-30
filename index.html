@@ -94,14 +94,18 @@ h2.sec .sp{flex:1}
 .bar i{display:block;height:100%;background:var(--pc);border-radius:8px;transition:width .4s}
 .stars{margin-left:auto;font-weight:800;font-size:18px;white-space:nowrap}
 .items{display:flex;flex-direction:column;gap:8px;padding:12px}
-.item{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 8px 8px 12px;border-radius:16px;background:var(--surface2);border:2px solid transparent;text-align:left;width:100%}
-.item .ic{font-size:28px;flex:0 0 auto;width:34px;text-align:center}
-.item .tx{flex:1;min-width:0;font-weight:800;font-size:17px;line-height:1.25;overflow-wrap:break-word;hyphens:manual}
+.item{display:flex;align-items:center;gap:8px;min-height:64px;height:auto;padding:8px 4px 8px 10px;border-radius:16px;background:var(--surface2);border:2px solid transparent;text-align:left;width:100%}
+.item .ic{font-size:26px;flex:0 0 auto;width:38px;margin-right:2px;text-align:center;align-self:center}
+.item .tx{flex:1;min-width:0;font-weight:800;font-size:17px;line-height:1.22;padding:4px 0;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:7 3 3;overflow-wrap:break-word;word-break:normal;text-wrap:pretty}
 .item .tx small{display:block;font-weight:700;font-size:13px;color:var(--muted)}
 .check{width:44px;height:44px;border-radius:14px;border:3px solid var(--pc,var(--accent));display:grid;place-items:center;font-size:24px;flex:0 0 auto;color:#fff}
 .item.done{background:color-mix(in srgb,var(--pc) 12%,var(--surface))}
 .item.done .tx{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
 .item.done .check{background:var(--pc,var(--accent))}
+.item .more{width:26px;font-size:20px}
+.col{container-type:inline-size}
+@container (max-width:280px){.item .tx{font-size:15.5px}.item .ic{font-size:24px;width:28px}.item .check{width:40px;height:40px}}
+.block,.crow .t b,.cmain,.later{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;text-wrap:pretty}
 .more{width:40px;height:44px;border-radius:12px;font-size:22px;color:var(--muted);flex:0 0 auto}
 .addrow{margin:0 12px 12px;min-height:52px;border-radius:14px;border:2px dashed var(--line);color:var(--muted);font-weight:800;width:calc(100% - 24px)}
 .allgood{padding:14px;border-radius:16px;text-align:center;font-weight:800;background:color-mix(in srgb,var(--ok) 14%,var(--surface));color:var(--ink)}
@@ -179,8 +183,13 @@ h2.sec .sp{flex:1}
 .crow .t{flex:1;min-width:0}
 .crow .t b{display:block;font-size:17px}
 .crow .t small{display:block;color:var(--muted);font-weight:700;font-size:13px}
-.crow .who{display:flex;gap:2px;flex:0 0 auto}
+.crow .who{display:flex;gap:2px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end;max-width:76px}
 .crow.paused{opacity:.55}
+.crw{display:flex;align-items:stretch;border-top:1px solid var(--line)}.crw:first-child{border-top:0}.crw .crow{border-top:0;flex:1;min-width:0}
+.mv{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:4px 8px 4px 0;flex:0 0 auto}
+.mv button{width:38px;height:26px;border-radius:9px;background:var(--surface2,rgba(255,255,255,.06));color:var(--muted);font-size:13px;font-weight:900}
+.mv button:disabled{opacity:.25}
+.lnk{font-size:13px;font-weight:800;color:var(--gold,#C8A66D);text-transform:none;letter-spacing:0;padding:4px 6px}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .cblock{display:flex;align-items:stretch;background:var(--surface2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .cmain{flex:1;display:flex;align-items:center;gap:10px;padding:10px;text-align:left;font-weight:800;min-width:0}
@@ -450,14 +459,14 @@ function viewHeute(){
   const itemHtml=(i,m)=>`<div class="item ${i.done?"done":""}"><button class="ic" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-hidden="true" tabindex="-1">${esc(i.emoji)}</button><button class="tx" style="text-align:left" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}">${esc(i.title)}${i.sub?`<small>${esc(i.sub)}</small>`:""}</button><button class="check" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-label="${i.done?"Rückgängig":"Erledigt"}">${i.done?"✓":""}</button><button class="more" data-act="itemmenu" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-label="Mehr">⋯</button></div>`;
   for(const m of ms){
     const its=[];
-    for(const c of list("chores")) if(choreDue(c,d)&&choreAssignees(c,d).includes(m.id)){const o=occ(c.id,d);const swapped=o&&((o.who===m.id&&!choreBase(c,d).includes(m.id))||(o.swap&&Object.values(o.swap).includes(m.id)&&!choreBase(c,d).includes(m.id)));its.push({t:"c",id:c.id,emoji:c.emoji,title:c.title,slot:c.slot||"any",done:isChoreDone(c,d,m.id),sub:swapped?"übernommen":""})}
-    for(const x of list("tasks")) if(x.who===m.id&&(x.date===dk||(isToday&&x.date<dk&&!x.done)))its.push({t:"t",id:x.id,emoji:x.emoji||"📝",title:x.title,slot:x.date<dk?"any":(x.slot||"any"),done:!!x.done,sub:x.date<dk?"seit "+shortDate(parse(x.date)):""});
+    for(const c of list("chores")) if(choreDue(c,d)&&choreAssignees(c,d).includes(m.id)){const o=occ(c.id,d);const swapped=o&&((o.who===m.id&&!choreBase(c,d).includes(m.id))||(o.swap&&Object.values(o.swap).includes(m.id)&&!choreBase(c,d).includes(m.id)));its.push({t:"c",id:c.id,emoji:c.emoji,title:c.title,slot:c.slot||"any",rank:sortKey(c),created:c.created||0,done:isChoreDone(c,d,m.id),sub:swapped?"übernommen":""})}
+    for(const x of list("tasks")) if(x.who===m.id&&(x.date===dk||(isToday&&x.date<dk&&!x.done)))its.push({t:"t",id:x.id,emoji:x.emoji||"📝",title:x.title,slot:x.date<dk?"any":(x.slot||"any"),rank:x.date<dk?0:autoRank(x.title,x.slot||"any")+.5,created:x.created||0,done:!!x.done,sub:x.date<dk?"seit "+shortDate(parse(x.date)):""});
     const done=its.filter(i=>i.done).length, pct=its.length?Math.round(done/its.length*100):0;
     h+=`<section class="col" style="--pc:${esc(m.color)}"><div class="colhead">${avatar(m)}<div style="min-width:0;flex:1"><div class="nm">${esc(m.name)}</div><div class="meta">${its.length?done+" von "+its.length+" erledigt":"Heute frei"}</div><div class="bar"><i style="width:${pct}%"></i></div></div><div class="stars" title="Sterne diese Woche">⭐ ${weekStars(m.id)}</div></div><div class="items">`;
     if(its.length&&done===its.length)h+=`<div class="allgood">Alles geschafft! 🎉</div>`;
     let shown=0;
     for(const sl of [...SLOT_ORDER,"any"]){
-      let g=its.filter(i=>i.slot===sl).sort((a,b)=>a.done-b.done); if(!g.length)continue;
+      let g=its.filter(i=>i.slot===sl).sort((a,b)=>a.rank-b.rank||a.created-b.created); if(!g.length)continue;
       const si=SLOT_ORDER.indexOf(sl), S0=SLOT[sl];
       if(focus&&si>ci){h+=`<div class="later">${S0[1]} ${S0[2]}: ${g.length===1?"1 Aufgabe kommt":g.length+" Aufgaben kommen"} später</div>`;continue}
       let label=S0[1]+" "+S0[2], cls="";
@@ -570,13 +579,41 @@ function viewShop(l){
 }
 // [Bild, Titel, Tage, Modus, Rhythmus, Tageszeit, Wer: kids|all]
 const BLOCK_GROUPS=[
- ["🌅","Morgenroutine",true,[["🛏️","Aufstehen & Bett machen",[0,1,2,3,4,5,6],"together","each","morgen","kids"],["👕","Anziehen",[0,1,2,3,4,5,6],"together","each","morgen","kids"],["🥣","Frühstücken",[0,1,2,3,4,5,6],"together","each","morgen","kids"],["🪥","Zähne putzen morgens",[0,1,2,3,4,5,6],"together","each","morgen","kids"],["🎒","Schultasche mitnehmen",[0,1,2,3,4],"together","each","morgen","kids"]]],
- ["🌙","Abendroutine",true,[["🎒","Schultasche packen",[6,0,1,2,3],"together","each","abend","kids"],["👕","Anziehsachen rauslegen",[6,0,1,2,3],"together","each","abend","kids"],["🧸","Zimmer kurz aufräumen",[0,1,2,3,4,5,6],"together","each","abend","kids"],["😴","Schlafanzug anziehen",[0,1,2,3,4,5,6],"together","each","abend","kids"],["🪥","Zähne putzen abends",[0,1,2,3,4,5,6],"together","each","abend","kids"],["📖","Lesen vor dem Schlafen",[0,1,2,3,4,5,6],"together","each","abend","kids"]]],
- ["📚","Schule & Lernen",false,[["✏️","Hausaufgaben",[0,1,2,3,4],"together","each","nachmittag","kids"],["📖","Lesen üben",[0,1,2,3,4],"together","each","nachmittag","kids"],["🎹","Instrument üben",[0,1,2,3,4],"together","each","nachmittag","kids"],["📝","Vokabeln lernen",[0,1,2,3,4],"together","each","nachmittag","kids"]]],
+ ["🌅","Morgenroutine",true,[["🛏️","Aufstehen & Bett machen",[0,1,2,3,4,5,6],"together","each","morgen","kids"],["🚽","Toilette & Hände waschen",[0,1,2,3,4,5,6],"together","each","morgen","kids"],["💦","Gesicht waschen",[0,1,2,3,4,5,6],"together","each","morgen","kids"],["👕","Anziehen",[0,1,2,3,4,5,6],"together","each","morgen","kids"],["💇","Haare kämmen",[0,1,2,3,4,5,6],"together","each","morgen","kids"],["🥣","Frühstücken",[0,1,2,3,4,5,6],"together","each","morgen","kids"],["🪥","Zähne putzen morgens",[0,1,2,3,4,5,6],"together","each","morgen","kids"],["🍱","Brotdose & Trinkflasche einpacken",[0,1,2,3,4],"together","each","morgen","kids"],["🎒","Schultasche mitnehmen",[0,1,2,3,4],"together","each","morgen","kids"],["👟","Schuhe & Jacke anziehen",[0,1,2,3,4],"together","each","morgen","kids"]]],
+ ["🏫","Nach der Schule",true,[["👟","Schuhe & Jacke wegräumen",[0,1,2,3,4],"together","each","mittag","kids"],["🍱","Brotdose ausräumen",[0,1,2,3,4],"together","each","mittag","kids"],["🧼","Hände waschen",[0,1,2,3,4],"together","each","mittag","kids"],["📋","Elternbriefe abgeben",[0,1,2,3,4],"together","each","mittag","kids"],["✏️","Hausaufgaben",[0,1,2,3,4],"together","each","nachmittag","kids"],["⚽","Rausgehen & spielen",[0,1,2,3,4,5,6],"together","each","nachmittag","kids"]]],
+ ["🌙","Abendroutine",true,[["🧸","Zimmer kurz aufräumen",[0,1,2,3,4,5,6],"together","each","abend","kids"],["🎒","Schultasche packen",[6,0,1,2,3],"together","each","abend","kids"],["👕","Anziehsachen rauslegen",[6,0,1,2,3],"together","each","abend","kids"],["🛁","Duschen oder baden",[0,1,2,3,4,5,6],"together","each","abend","kids"],["😴","Schlafanzug anziehen",[0,1,2,3,4,5,6],"together","each","abend","kids"],["🪥","Zähne putzen abends",[0,1,2,3,4,5,6],"together","each","abend","kids"],["🚽","Noch mal aufs Klo",[0,1,2,3,4,5,6],"together","each","abend","kids"],["📖","Lesen vor dem Schlafen",[0,1,2,3,4,5,6],"together","each","abend","kids"],["🌙","Gute Nacht & Licht aus",[0,1,2,3,4,5,6],"together","each","abend","kids"]]],
+ ["📚","Schule & Lernen",false,[["📖","Lesen üben",[0,1,2,3,4],"together","each","nachmittag","kids"],["🎹","Instrument üben",[0,1,2,3,4],"together","each","nachmittag","kids"],["📝","Vokabeln lernen",[0,1,2,3,4],"together","each","nachmittag","kids"]]],
  ["🏠","Küche & Haushalt",false,[["🍽️","Spülmaschine ausräumen",[0,1,2,3,4,5,6],"rotate","each","mittag","all"],["🍽️","Spülmaschine einräumen",[0,1,2,3,4,5,6],"rotate","each","abend","all"],["🍴","Tisch decken",[0,1,2,3,4,5,6],"rotate","each","abend","all"],["🧽","Tisch abräumen",[0,1,2,3,4,5,6],"rotate","each","abend","all"],["🗑️","Müll rausbringen",[1,4],"rotate","week","any","all"],["♻️","Gelben Sack rausstellen",[3],"rotate","2week","abend","all"],["📰","Altpapier wegbringen",[5],"rotate","2week","any","all"],["🍾","Pfandflaschen wegbringen",[5],"rotate","week","any","all"],["🧹","Staubsaugen",[5],"rotate","week","any","all"],["🚿","Bad putzen",[5],"rotate","week","any","all"],["🧺","Wäsche zusammenlegen",[2,5],"rotate","each","any","all"],["👕","Wäsche aufhängen",[1,4],"rotate","each","any","all"],["🛏️","Betten beziehen",[5],"rotate","2week","any","all"],["🧸","Zimmer aufräumen",[5],"together","each","any","kids"],["🛒","Einkaufen gehen",[4],"rotate","2week","nachmittag","all"]]],
  ["🐾","Tiere & Pflanzen",false,[["🪴","Pflanzen gießen",[0,3],"rotate","week","any","all"],["🐾","Haustier füttern",[0,1,2,3,4,5,6],"rotate","week","morgen","all"],["🐕","Mit dem Hund rausgehen",[0,1,2,3,4,5,6],"rotate","each","nachmittag","all"],["🐈","Katzenklo sauber machen",[0,1,2,3,4,5,6],"rotate","week","any","all"],["🐠","Fische füttern",[0,1,2,3,4,5,6],"rotate","week","morgen","all"],["🐇","Kaninchen füttern",[0,1,2,3,4,5,6],"rotate","each","morgen","all"],["🚰","Kaninchen Wasser geben",[0,1,2,3,4,5,6],"rotate","each","morgen","all"],["🌾","Kaninchen Heu geben",[0,1,2,3,4,5,6],"rotate","each","abend","all"],["🪣","Kaninchenstall ausmisten",[5],"rotate","week","any","all"],["🐹","Meerschweinchen füttern",[0,1,2,3,4,5,6],"rotate","each","morgen","all"],["🌷","Garten gießen",[0,1,2,3,4,5,6],"rotate","week","abend","all"]]]
 ];
 const BLOCKS=BLOCK_GROUPS.flatMap(g=>g[3]);
+// Sinnvolle Reihenfolge im Tagesablauf (Kinder arbeiten von oben nach unten). Erste passende Regel gewinnt.
+const RANK_RULES=[
+ [/katzenklo|klo sauber/,560],
+ [/anziehsachen|rauslegen/,610,"abend"],[/schlafanzug/,650],[/dusch|baden/,640,"abend"],[/zähne|zahn/,670,"abend"],[/toilette|klo/,680,"abend"],
+ [/vorles|lesen vor|buch/,700,"abend"],[/gute nacht|licht aus|schlafen|kuscheln/,720,"abend"],
+ [/aufstehen|wecker|aufwachen/,100],[/bett machen|bett$/,110],[/toilette|klo|pipi/,120],[/hände waschen/,410],[/gesicht|waschen|dusch/,130],
+ [/wegräumen/,395],[/brotdose ausräumen|auspacken/,400],[/schuhe|jacke/,350],
+ [/anziehen|umziehen/,150],[/haare|kämmen|zopf/,160],
+ [/hund|gassi/,480],[/ausmisten|stall/,540],[/kaninchen|meerschwein|hamster|katze|fisch|haustier|füttern|heu|vogel/,180],
+ [/tisch decken/,190],[/frühstück|mittagessen|abendessen|essen/,200],[/medikament|tablette|vitamin/,210],[/abräumen/,260],[/spülmaschine einräumen|abwasch/,270],
+ [/zähne|zahn/,300],[/brotdose|trinkflasche|pausenbrot/,320],[/schultasche mitnehmen|ranzen mitnehmen/,340],[/losgehen|bus|abfahrt/,360],
+ [/elternbrief|postmappe|zettel/,420],[/hausaufgabe/,450],[/üben|lernen|vokabel|lesen/,460],[/instrument/,470],[/raus|spielen|draußen/,500],
+ [/aufräumen/,550],[/pflanze|gießen|garten/,560],[/schultasche packen|ranzen packen/,600]
+];
+function autoRank(title,slot){const t=String(title||"").toLowerCase();for(const r of RANK_RULES){if(r[2]&&r[2]!==slot)continue;if(r[0].test(t))return r[1]}return 500}
+const sortKey=(c,slot)=>typeof c.order==="number"?c.order:autoRank(c.title,slot||c.slot||"any");
+const bySeq=(a,b)=>sortKey(a)-sortKey(b)||(a.created||0)-(b.created||0)||String(a.title).localeCompare(b.title);
+function moveChore(id,dir){
+  const c=S.chores.get(id); if(!c)return; const sl=c.slot||"any";
+  const g=list("chores").filter(x=>x.state!=="pause"&&(x.slot||"any")===sl).sort(bySeq);
+  const i=g.findIndex(x=>x.id===id), j=i+dir; if(i<0||j<0||j>=g.length)return;
+  const keys=g.map(x=>sortKey(x)); for(let k=1;k<keys.length;k++)if(keys[k]<=keys[k-1])keys[k]=keys[k-1]+1;
+  [g[i],g[j]]=[g[j],g[i]];
+  g.forEach((x,k)=>{if(x.order!==keys[k])put("chores",x.id,{...x,order:keys[k]})});
+}
+function resetOrder(sl){for(const c of list("chores"))if((c.slot||"any")===sl&&typeof c.order==="number"){const n={...c};delete n.order;put("chores",c.id,n)}toast("Wieder automatisch sortiert")}
+
 function blockData(b){const kids=members().filter(m=>m.kind==="kid").map(m=>m.id);return{emoji:b[0],title:b[1],days:b[2].slice(),mode:b[3],rhythm:b[4],slot:b[5],rot:b[6]==="kids"&&kids.length?kids:members().map(m=>m.id),plan:{}}}
 function choreSummary(c){
   const days=(c.days||[]).length===7?"täglich":(c.days||[]).slice().sort().map(i=>DOW[i]).join(", ");
@@ -594,15 +631,15 @@ function viewDienste(){
   let h=`<h2 class="sec">⭐ Schnell anlegen<span class="sp"></span><button class="btn soft small" data-act="catalog">🧩 Alle Bausteine</button><button class="btn small" data-act="new" data-k="chore">＋ Eigener Dienst</button></h2>`;
   h+=fb.length?`<div class="blocks">${fb.map(blockBtn).join("")}</div>`:`<div class="empty">Noch keine Lieblings-Bausteine. Unter „🧩 Alle Bausteine“ mit ☆ auswählen.</div>`;
   const all=list("chores"), act=all.filter(c=>c.state!=="pause"), paused=all.filter(c=>c.state==="pause");
-  h+=`<h2 class="sec">🔁 Eure Dienste <span class="muted" style="font-size:16px;font-weight:700">${act.length}</span></h2>`;
+  h+=`<h2 class="sec">🔁 Eure Dienste <span class="muted" style="font-size:16px;font-weight:700">${act.length}</span></h2><p class="muted" style="margin:-4px 0 10px;font-weight:700">So stehen sie auch bei „Heute“ untereinander. Neue Dienste sortieren sich sinnvoll ein, mit ▲▼ könnt ihr selbst verschieben.</p>`;
   if(!all.length)return h+`<div class="empty">Noch keine Dienste. Tippe oben auf einen Baustein.</div>`;
-  const row=c=>{const ppl=c.mode==="plan"?[...new Set(Object.values(c.plan||{}).flat())].map(member).filter(Boolean):(c.rot||[]).map(member).filter(Boolean);
-    return `<button class="crow ${c.state==="pause"?"paused":""}" data-act="edit" data-k="chore" data-id="${esc(c.id)}"><span class="x">${esc(c.emoji)}</span><span class="t"><b>${esc(c.title)}</b><small>${esc(choreSummary(c))}</small></span><span class="who">${ppl.map(m=>avatar(m,true)).join("")}</span></button>`};
+  const row=(c,i,g)=>{const ppl=c.mode==="plan"?[...new Set(Object.values(c.plan||{}).flat())].map(member).filter(Boolean):(c.rot||[]).map(member).filter(Boolean);
+    return `<button class="crow ${c.state==="pause"?"paused":""}" data-act="edit" data-k="chore" data-id="${esc(c.id)}"><span class="x">${esc(c.emoji)}</span><span class="t"><b>${esc(c.title)}</b><small>${esc(choreSummary(c))}</small></span><span class="who">${ppl.map(m=>avatar(m,true)).join("")}</span></button>`+(g&&c.state!=="pause"?`<span class="mv"><button data-act="mv" data-id="${esc(c.id)}" data-v="-1" ${i===0?"disabled":""} aria-label="Nach oben">▲</button><button data-act="mv" data-id="${esc(c.id)}" data-v="1" ${i===g.length-1?"disabled":""} aria-label="Nach unten">▼</button></span>`:"")};
   h+=`<div class="depts">`;
-  for(const sl of [...SLOT_ORDER,"any"]){const g=act.filter(c=>(c.slot||"any")===sl).sort((a,b)=>String(a.title).localeCompare(b.title));if(!g.length)continue;
-    h+=`<div class="dept"><h3>${SLOT[sl][1]} ${esc(SLOT[sl][2])} <span style="opacity:.7">· ${g.length}</span></h3><div class="dlist">${g.map(row).join("")}</div></div>`}
+  for(const sl of [...SLOT_ORDER,"any"]){const g=act.filter(c=>(c.slot||"any")===sl).sort(bySeq);if(!g.length)continue;const man=g.some(c=>typeof c.order==="number");
+    h+=`<div class="dept"><h3>${SLOT[sl][1]} ${esc(SLOT[sl][2])} <span style="opacity:.7">· ${g.length}</span><span class="sp"></span>${man?`<button class="lnk" data-act="autosort" data-v="${sl}">↺ automatisch</button>`:""}<button class="lnk" data-act="addslot" data-v="${sl}">＋ hinzufügen</button></h3><div class="dlist">${g.map((c,i)=>`<div class="crw">${row(c,i,g)}</div>`).join("")}</div></div>`}
   h+=`</div>`;
-  if(paused.length){h+=`<button class="later" style="width:100%;text-align:left;margin-top:4px" data-act="showpaused">⏸️ ${paused.length} pausiert ${UI.showPaused?"· ausblenden":"· anzeigen"}</button>`;if(UI.showPaused)h+=`<div class="dlist" style="margin-top:8px">${paused.map(row).join("")}</div>`}
+  if(paused.length){h+=`<button class="later" style="width:100%;text-align:left;margin-top:4px" data-act="showpaused">⏸️ ${paused.length} pausiert ${UI.showPaused?"· ausblenden":"· anzeigen"}</button>`;if(UI.showPaused)h+=`<div class="dlist" style="margin-top:8px">${paused.map(c=>`<div class="crw">${row(c)}</div>`).join("")}</div>`}
   return h;
 }
 function renderCatalog(){
@@ -842,6 +879,9 @@ document.addEventListener("click",e=>{
     case "catalog":F={k:"catalog"};renderSheet();break;
     case "fav":{const on=!favs().includes(ds.v);setFav(ds.v,on);toast(on?"★ Als Favorit gemerkt":"Aus Favoriten entfernt");setTimeout(()=>{if(F&&F.k==="catalog")renderSheet()},0);break}
     case "ecat":F.ecat=ds.v;renderSheet();break;
+    case "mv":moveChore(ds.id,Number(ds.v));break;
+    case "autosort":resetOrder(ds.v);break;
+    case "addslot":{openForm("chore");const kids=members().filter(m=>m.kind==="kid").map(m=>m.id);Object.assign(F.d,{slot:ds.v,mode:"together",rot:kids.length?kids:members().map(m=>m.id),emoji:"⭐"});renderSheet();break}
     case "showpaused":UI.showPaused=!UI.showPaused;render();break;
     case "allday":UI.allDay=!UI.allDay;try{localStorage.setItem("leeway-allday",UI.allDay?"1":"0")}catch(_){}render();break;
     case "plantog":{const i=Number(ds.v),pl=F.d.plan=F.d.plan||{},arr=pl[i]=(pl[i]||[]).slice();const j=arr.indexOf(ds.m);j>=0?arr.splice(j,1):arr.push(ds.m);pl[i]=arr;renderSheet();break}
