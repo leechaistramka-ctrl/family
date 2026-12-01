@@ -192,6 +192,7 @@ h2.sec .sp{flex:1}
 .rcard{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);text-align:left;min-height:84px}
 .rcard .x{font-size:34px;flex:0 0 auto}.rcard .t{flex:1;min-width:0}.rcard .t b{display:block;font-size:18px}
 .rcard small{display:block;color:var(--muted);font-weight:700;font-size:13px}.rcard .steps{display:block;font-size:17px;margin-top:4px;letter-spacing:2px;overflow-wrap:anywhere}
+.rcard .redit{display:block;font-size:12px;font-weight:800;color:var(--gold,#C8A66D);margin-top:4px}
 .rcard .who{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end;max-width:76px}
 .item.sorting{min-height:56px;border:2px dashed var(--line)}.item.sorting .mv{padding:0}
 .item.sorting .mv button{width:46px;height:30px;font-size:15px}
@@ -657,7 +658,8 @@ function viewDienste(){
   const all=list("chores"), act=all.filter(c=>c.state!=="pause"), paused=all.filter(c=>c.state==="pause");
   const rts=list("routines").sort((a,b)=>SLOT_ORDER.indexOf(a.slot)-SLOT_ORDER.indexOf(b.slot)||(a.created||0)-(b.created||0));
   h+=`<h2 class="sec">📋 Eure Routinen<span class="sp"></span><button class="btn soft small" data-act="new" data-k="routine">＋ Neue Routine</button></h2>`;
-  h+=rts.length?`<div class="rgrid">${rts.map(r=>{const st=list("chores").filter(c=>c.routine===r.id&&c.state!=="pause").sort(seqIn(r.slot));const S0=SLOT[r.slot||"any"];return `<button class="rcard" data-act="edit" data-k="routine" data-id="${esc(r.id)}"><span class="x">${esc(r.emoji)}</span><span class="t"><b>${esc(r.name)}</b><small>${S0[1]} ${esc(S0[2])} · ${st.length===1?"1 Schritt":st.length+" Schritte"}</small><span class="steps">${st.map(c=>esc(c.emoji)).join(" ")||"Noch leer"}</span></span><span class="who">${(r.rot||[]).map(member).filter(Boolean).map(m=>avatar(m,true)).join("")}</span></button>`}).join("")}</div>`:`<div class="empty">Noch keine Routinen. Legt eine eigene an oder holt euch unter „🧩 Alle Bausteine“ eine fertige Morgen- oder Abendroutine.</div>`;
+  h+=rts.length?`<div class="rgrid">${rts.map(r=>{const st=list("chores").filter(c=>c.routine===r.id&&c.state!=="pause").sort(seqIn(r.slot));const S0=SLOT[r.slot||"any"];return `<button class="rcard" data-act="edit" data-k="routine" data-id="${esc(r.id)}"><span class="x">${esc(r.emoji)}</span><span class="t"><b>${esc(r.name)}</b><small>${S0[1]} ${esc(S0[2])} · ${st.length===1?"1 Schritt":st.length+" Schritte"}</small><span class="steps">${st.map(c=>esc(c.emoji)).join(" ")||"Noch leer"}</span><span class="redit">✎ Antippen zum Bearbeiten</span></span><span class="who">${(r.rot||[]).map(member).filter(Boolean).map(m=>avatar(m,true)).join("")}</span></button>`}).join("")}</div>`:`<div class="empty">Noch keine Routinen. Legt eine eigene an oder übernehmt eine Vorlage und passt sie an:<div class="chips" style="justify-content:center;margin-top:10px">${BLOCK_GROUPS.map((g,gi)=>g[2]?`<button class="chip" data-act="pack" data-g="${gi}">${g[0]} ${esc(g[1])}</button>`:"").join("")}</div></div>`;
+  {const miss=BLOCK_GROUPS.map((g,gi)=>[g,gi]).filter(([g])=>g[2]&&!rts.some(r=>r.name===g[1]));if(rts.length&&miss.length)h+=`<div class="chips" style="margin-top:10px"><span class="muted" style="font-weight:700;align-self:center">Vorlage übernehmen:</span>${miss.map(([g,gi])=>`<button class="chip" data-act="pack" data-g="${gi}">${g[0]} ${esc(g[1])}</button>`).join("")}</div>`}
   h+=`<h2 class="sec">🔁 Einzelne Dienste <span class="muted" style="font-size:16px;font-weight:700">${act.filter(c=>!routineOf(c)).length}</span></h2><p class="muted" style="margin:-4px 0 10px;font-weight:700">So stehen sie auch bei „Heute“ untereinander. Neue Dienste sortieren sich sinnvoll ein, mit ▲▼ könnt ihr selbst verschieben.</p>`;
   if(!all.length)return h+`<div class="empty">Noch keine Dienste. Tippe oben auf einen Baustein.</div>`;
   const row=(c,i,g,sl)=>{const ppl=c.mode==="plan"?[...new Set(Object.values(c.plan||{}).flat())].map(member).filter(Boolean):(c.rot||[]).map(member).filter(Boolean);
@@ -673,7 +675,7 @@ function renderCatalog(){
   const fv=favs();
   let h=`<h2>🧩 Alle Bausteine<span class="sp"></span><button class="more" data-act="close" aria-label="Schließen">✕</button></h2><p class="muted" style="font-weight:700;margin:-4px 0 12px">Antippen legt einen Dienst an. ☆ macht ihn zum Favoriten, dann steht er unter „Dienste“ griffbereit.</p>`;
   BLOCK_GROUPS.forEach((g,gi)=>{
-    h+=`<div class="bgroup"><div class="bghd"><b>${g[0]} ${esc(g[1])}</b>${g[2]?`<button class="btn soft small" data-act="pack" data-g="${gi}">＋ Ganze ${esc(g[1])} für die Kinder</button>`:""}</div><div class="cgrid">`+g[3].map(b=>{const on=fv.includes(b[1]);return `<div class="cblock"><button class="cmain" data-act="block" data-i="${BLOCKS.indexOf(b)}"><span class="x">${b[0]}</span><span>${esc(b[1])}<small>${SLOT[b[5]][1]} ${esc(SLOT[b[5]][2])}</small></span></button><button class="star ${on?"on":""}" data-act="fav" data-v="${esc(b[1])}" aria-label="${on?"Aus Favoriten entfernen":"Als Favorit merken"}">${on?"★":"☆"}</button></div>`}).join("")+`</div></div>`;
+    h+=`<div class="bgroup"><div class="bghd"><b>${g[0]} ${esc(g[1])}</b>${g[2]?`<button class="btn soft small" data-act="pack" data-g="${gi}">＋ Als Routine übernehmen (danach anpassbar)</button>`:""}</div><div class="cgrid">`+g[3].map(b=>{const on=fv.includes(b[1]);return `<div class="cblock"><button class="cmain" data-act="block" data-i="${BLOCKS.indexOf(b)}"><span class="x">${b[0]}</span><span>${esc(b[1])}<small>${SLOT[b[5]][1]} ${esc(SLOT[b[5]][2])}</small></span></button><button class="star ${on?"on":""}" data-act="fav" data-v="${esc(b[1])}" aria-label="${on?"Aus Favoriten entfernen":"Als Favorit merken"}">${on?"★":"☆"}</button></div>`}).join("")+`</div></div>`;
   });
   $("#sheetRoot").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="Alle Bausteine">${h}<div class="actions"><span class="sp"></span><button class="btn" data-act="close">Fertig</button></div></div></div>`;
 }
@@ -738,6 +740,7 @@ function render(){
   if(mode==="loading"){$("#view").innerHTML=`<div class="empty">Familienboard wird geladen …</div>`;return}
   if(mode==="login"){if(!$("#loginForm"))$("#view").innerHTML=viewLogin();return}
   if(mode==="offline"){$("#view").innerHTML=`<div class="card lockcard"><div class="big">📡</div><h2 class="sec" style="justify-content:center">Keine Verbindung</h2><p class="muted" style="font-weight:700">${esc(loadErr)} Neuer Versuch läuft automatisch …</p><button class="btn" data-act="retry">Jetzt neu versuchen</button></div>`;return}
+  migrateRoutines();
   const ae=document.activeElement, aid=ae&&ae.id, av=ae&&ae.value, sel=ae&&ae.selectionStart;
   const views={heute:viewHeute,einkauf:viewListen,dienste:viewDienste,fahrten:viewFahrten,kalender:viewKalender,familie:viewFamilie};
   let h=""; if(mode==="local")h+=`<div class="banner">Vorschau-Modus: Daten bleiben nur auf diesem Gerät${loadErr?" ("+esc(loadErr)+")":""}. Die Live-Verbindung ist noch nicht eingerichtet (siehe Anleitung im Repo).</div>`;
@@ -812,6 +815,15 @@ function renderSheet(first){
   $("#sheetRoot").innerHTML=h;
   const ns=$("#sheetRoot .sheet"); if(ns)ns.scrollTop=top;
   if(first&&!F.id){const i=$("#sheetRoot input[type=text]");if(i&&matchMedia("(pointer:fine)").matches)i.focus()}
+}
+// Früher angelegte Morgen-/Abendroutinen (ohne Routine-Zuordnung) einmalig zu Routinen zusammenfassen
+let migDone=false;
+function migrateRoutines(){
+  if(migDone)return; migDone=true; if(prefs().migR1)return; let made=0;
+  BLOCK_GROUPS.forEach(g=>{if(!g[2])return;const titles=new Set(g[3].map(b=>b[1]));const ex=list("chores").filter(c=>!c.routine&&titles.has(c.title));if(ex.length<2)return;
+    let r=list("routines").find(x=>x.name===g[1]);if(!r){const rid=uid();put("routines",rid,{name:g[1],emoji:g[0],slot:g[3][0][5],rot:[...new Set(ex.flatMap(c=>c.rot||[]))],created:Date.now()});r=S.routines.get(rid)}
+    ex.forEach(c=>put("chores",c.id,{...c,routine:r.id}));made++});
+  setPref("migR1",true); if(made)setTimeout(()=>toast("Eure Routinen sind jetzt unter „Dienste“ bearbeitbar."),400);
 }
 function routineSteps(d){
   if(!F.id)return `<p class="muted" style="font-weight:700;margin:0">Erst speichern, dann könnt ihr hier Schritte hinzufügen.</p>`;
@@ -940,7 +952,7 @@ document.addEventListener("click",e=>{
     case "block":{const b=BLOCKS[Number(ds.i)];openForm("chore");Object.assign(F.d,blockData(b));renderSheet();break}
     case "pack":{const g=BLOCK_GROUPS[Number(ds.g)];let n=0;const kids=members().filter(m=>m.kind==="kid").map(m=>m.id);
       let r=list("routines").find(x=>x.name===g[1]);if(!r){const rid=uid();put("routines",rid,{name:g[1],emoji:g[0],slot:g[3][0][5],rot:kids.length?kids:members().map(m=>m.id),created:Date.now()});r=S.routines.get(rid)}
-      for(const b of g[3]){const ex=list("chores").find(c=>c.title===b[1]);if(ex){if(!ex.routine)put("chores",ex.id,{...ex,routine:r.id});continue}put("chores",uid(),{...blockData(b),routine:r.id,start:key(addDays(today(),-dow(today()))),created:Date.now()});n++}toast(n?g[1]+": "+n+" Dienste angelegt":"Ist schon komplett angelegt");break}
+      for(const b of g[3]){const ex=list("chores").find(c=>c.title===b[1]);if(ex){if(!ex.routine)put("chores",ex.id,{...ex,routine:r.id});continue}put("chores",uid(),{...blockData(b),routine:r.id,start:key(addDays(today(),-dow(today()))),created:Date.now()});n++}toast(n?g[1]+": "+n+" Schritte angelegt. Jetzt anpassen.":g[1]+" ist da. Hier anpassen.");if(!F||F.k!=="catalog")openForm("routine",r.id);break}
     case "catalog":F={k:"catalog"};renderSheet();break;
     case "fav":{const on=!favs().includes(ds.v);setFav(ds.v,on);toast(on?"★ Als Favorit gemerkt":"Aus Favoriten entfernt");setTimeout(()=>{if(F&&F.k==="catalog")renderSheet()},0);break}
     case "ecat":F.ecat=ds.v;renderSheet();break;
