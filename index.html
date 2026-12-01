@@ -185,6 +185,13 @@ h2.sec .sp{flex:1}
 .crow .t small{display:block;color:var(--muted);font-weight:700;font-size:13px}
 .crow .who{display:flex;gap:2px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end;max-width:76px}
 .crow.paused{opacity:.55}
+.item.fading{animation:fadeout 1.2s ease forwards}
+@keyframes fadeout{0%,55%{opacity:1}100%{opacity:.25}}
+.donebtn{width:100%;text-align:left}
+.setrow{display:flex;gap:14px;align-items:center}.setrow>span{flex:1;min-width:0}.setrow small{display:block;font-weight:700;margin-top:2px}
+.switch{width:58px;height:34px;border-radius:20px;background:var(--surface2);border:2px solid var(--line);position:relative;flex:0 0 auto}
+.switch i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--muted);transition:left .2s}
+.switch.on{background:var(--accent);border-color:var(--accent)}.switch.on i{left:27px;background:#fff}
 .crw{display:flex;align-items:stretch;border-top:1px solid var(--line)}.crw:first-child{border-top:0}.crw .crow{border-top:0;flex:1;min-width:0}
 .mv{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:4px 8px 4px 0;flex:0 0 auto}
 .mv button{width:38px;height:26px;border-radius:9px;background:var(--surface2,rgba(255,255,255,.06));color:var(--muted);font-size:13px;font-weight:900}
@@ -456,7 +463,7 @@ function viewHeute(){
   h+=`<h2 class="sec">✅ Wer macht was<span class="sp"></span>${isToday?`<button class="btn soft small" data-act="allday">${UI.allDay?"⏱️ Nur was jetzt dran ist":"👀 Ganzen Tag zeigen"}</button>`:""}</h2>`;
   if(focus)h+=`<p class="muted" style="margin:-4px 0 10px;font-weight:700">Gerade: ${SLOT[cs][1]} ${SLOT[cs][2]}. Was später dran ist, erscheint zur richtigen Zeit.</p>`;
   h+=`<div class="board">`;
-  const itemHtml=(i,m)=>`<div class="item ${i.done?"done":""}"><button class="ic" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-hidden="true" tabindex="-1">${esc(i.emoji)}</button><button class="tx" style="text-align:left" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}">${esc(i.title)}${i.sub?`<small>${esc(i.sub)}</small>`:""}</button><button class="check" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-label="${i.done?"Rückgängig":"Erledigt"}">${i.done?"✓":""}</button><button class="more" data-act="itemmenu" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-label="Mehr">⋯</button></div>`;
+  const itemHtml=(i,m)=>`<div class="item ${i.done?"done":""} ${i.done&&prefs().hideDone&&!UI.showDone?"fading":""}"><button class="ic" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-hidden="true" tabindex="-1">${esc(i.emoji)}</button><button class="tx" style="text-align:left" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}">${esc(i.title)}${i.sub?`<small>${esc(i.sub)}</small>`:""}</button><button class="check" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-label="${i.done?"Rückgängig":"Erledigt"}">${i.done?"✓":""}</button><button class="more" data-act="itemmenu" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-label="Mehr">⋯</button></div>`;
   for(const m of ms){
     const its=[];
     for(const c of list("chores")) if(choreDue(c,d)&&choreAssignees(c,d).includes(m.id)){const o=occ(c.id,d);const swapped=o&&((o.who===m.id&&!choreBase(c,d).includes(m.id))||(o.swap&&Object.values(o.swap).includes(m.id)&&!choreBase(c,d).includes(m.id)));its.push({t:"c",id:c.id,emoji:c.emoji,title:c.title,slot:c.slot||"any",rank:sortKey(c),created:c.created||0,done:isChoreDone(c,d,m.id),sub:swapped?"übernommen":""})}
@@ -464,18 +471,20 @@ function viewHeute(){
     const done=its.filter(i=>i.done).length, pct=its.length?Math.round(done/its.length*100):0;
     h+=`<section class="col" style="--pc:${esc(m.color)}"><div class="colhead">${avatar(m)}<div style="min-width:0;flex:1"><div class="nm">${esc(m.name)}</div><div class="meta">${its.length?done+" von "+its.length+" erledigt":"Heute frei"}</div><div class="bar"><i style="width:${pct}%"></i></div></div><div class="stars" title="Sterne diese Woche">⭐ ${weekStars(m.id)}</div></div><div class="items">`;
     if(its.length&&done===its.length)h+=`<div class="allgood">Alles geschafft! 🎉</div>`;
-    let shown=0;
+    let shown=0; const hide=!!prefs().hideDone&&!UI.showDone;
     for(const sl of [...SLOT_ORDER,"any"]){
       let g=its.filter(i=>i.slot===sl).sort((a,b)=>a.rank-b.rank||a.created-b.created); if(!g.length)continue;
       const si=SLOT_ORDER.indexOf(sl), S0=SLOT[sl];
       if(focus&&si>ci){h+=`<div class="later">${S0[1]} ${S0[2]}: ${g.length===1?"1 Aufgabe kommt":g.length+" Aufgaben kommen"} später</div>`;continue}
       let label=S0[1]+" "+S0[2], cls="";
+      if(hide)g=g.filter(i=>!i.done||Date.now()-(JUST[i.t+i.id+m.id]||0)<1200);if(!g.length)continue;
       if(focus&&si>=0&&si<ci){g=g.filter(i=>!i.done);if(!g.length)continue;label="Noch offen · "+S0[2].toLowerCase()}
       if(focus&&si===ci){label="Jetzt · "+S0[2];cls="now"}
       h+=`<div class="slothd ${cls}">${esc(label)}</div>`+g.map(i=>itemHtml(i,m)).join("");shown+=g.length;
     }
     if(!its.length)h+=`<div class="muted" style="text-align:center;padding:8px;font-weight:700">Nichts zu tun 😌</div>`;
-    else if(!shown&&done<its.length)h+=`<div class="muted" style="text-align:center;padding:8px;font-weight:700">Gerade nichts zu tun 😌</div>`;
+    if(prefs().hideDone&&done)h+=`<button class="later donebtn" data-act="showdone">✓ ${done} erledigt · ${UI.showDone?"ausblenden":"anzeigen"}</button>`;
+    if(its.length&&!shown&&done<its.length)h+=`<div class="muted" style="text-align:center;padding:8px;font-weight:700">Gerade nichts zu tun 😌</div>`;
     h+=`</div><button class="addrow" data-act="new" data-k="task" data-who="${esc(m.id)}" data-date="${dk}">＋ Aufgabe für ${esc(m.name)}</button></section>`;
   }
   return h+`</div>`;
@@ -624,6 +633,9 @@ function choreSummary(c){
 }
 const DEFAULT_FAVS=["Spülmaschine ausräumen","Tisch decken","Müll rausbringen","Zimmer aufräumen","Pflanzen gießen","Hausaufgaben","Schultasche packen","Zähne putzen abends"];
 const favs=()=>{const p=S.stats.get("prefs");return p&&Array.isArray(p.favBlocks)?p.favBlocks:DEFAULT_FAVS};
+const prefs=()=>S.stats.get("prefs")||{};
+const setPref=(k,v)=>put("stats","prefs",{...prefs(),[k]:v});
+const JUST={};
 function setFav(title,on){const f=favs().filter(t=>t!==title);if(on)f.push(title);const p=S.stats.get("prefs")||{};put("stats","prefs",{...p,favBlocks:f})}
 const blockBtn=b=>{const i=BLOCKS.indexOf(b);return `<button class="block" data-act="block" data-i="${i}"><span class="x">${b[0]}</span>${esc(b[1])}<small>${SLOT[b[5]][1]} ${esc(SLOT[b[5]][2])}</small></button>`};
 function viewDienste(){
@@ -692,6 +704,8 @@ function viewKalender(){
 function viewFamilie(){
   let h=`<h2 class="sec">👪 Familie<span class="sp"></span><button class="btn small" data-act="new" data-k="member">＋ Person</button></h2><div class="members">`+members().map(m=>`<button class="member" data-act="edit" data-k="member" data-id="${esc(m.id)}" style="--pc:${esc(m.color)}">${avatar(m)}<span><b>${esc(m.name)}</b><span class="muted" style="font-weight:700">${m.kind==="kid"?"Kind":"Erwachsen"} · ⭐ ${weekStars(m.id)} diese Woche</span></span></button>`).join("")+`</div>`;
   if(!members().length)h+=onboarding();
+  const hd=!!prefs().hideDone;
+  h+=`<h2 class="sec">⚙️ Einstellungen</h2><div class="card"><div class="setrow"><span><b>Erledigte Aufgaben ausblenden</b><small class="muted">Abgehakte Aufgaben verschwinden bei „Heute“ kurz nach dem Abhaken. So bleibt die Liste kurz. Über „✓ erledigt · anzeigen“ holt ihr sie zurück.</small></span><button class="switch ${hd?"on":""}" data-act="pref" data-v="hideDone" role="switch" aria-checked="${hd}"><i></i></button></div></div>`;
   h+=`<h2 class="sec">ℹ️ So nutzt ihr das Board</h2><div class="card">
   <p><b>Familientablet:</b> Seite öffnen und „Zum Home-Bildschirm“ hinzufügen. Mit „🔆 Bildschirm an“ oben bleibt das Display wach, solange die Seite offen ist.</p>
   <p><b>Andere Geräte:</b> Dieselbe Adresse auf dem Handy öffnen und einmal mit dem Familien-Passwort anmelden. Danach bleibt das Gerät angemeldet, Änderungen erscheinen auf allen Geräten sofort.</p>
@@ -712,7 +726,11 @@ function render(){
   const ae=document.activeElement, aid=ae&&ae.id, av=ae&&ae.value, sel=ae&&ae.selectionStart;
   const views={heute:viewHeute,einkauf:viewListen,dienste:viewDienste,fahrten:viewFahrten,kalender:viewKalender,familie:viewFamilie};
   let h=""; if(mode==="local")h+=`<div class="banner">Vorschau-Modus: Daten bleiben nur auf diesem Gerät${loadErr?" ("+esc(loadErr)+")":""}. Die Live-Verbindung ist noch nicht eingerichtet (siehe Anleitung im Repo).</div>`;
-  $("#view").innerHTML=h+views[UI.tab]();
+  const v=$("#view"), keep=[];for(let el=v.parentElement;el;el=el.parentElement)if(el.scrollTop>0)keep.push([el,el.scrollTop]);
+  const se=document.scrollingElement||document.documentElement, wy=window.scrollY, sameTab=UI._lastTab===UI.tab;UI._lastTab=UI.tab;
+  if(sameTab)v.style.minHeight=v.offsetHeight+"px";
+  v.innerHTML=h+views[UI.tab]();
+  if(sameTab){for(const [el,t] of keep)el.scrollTop=t;if(Math.abs(window.scrollY-wy)>1)window.scrollTo(0,wy);requestAnimationFrame(()=>{v.style.minHeight="";if(Math.abs(window.scrollY-wy)>1&&se.scrollHeight-innerHeight>=wy)window.scrollTo(0,wy)})}
   if(aid){const el=document.getElementById(aid);if(el&&!$("#sheetRoot").contains(el)){el.value=av;el.focus();try{el.setSelectionRange(sel,sel)}catch(e){}}}
 }
 
@@ -861,6 +879,8 @@ document.addEventListener("click",e=>{
     case "tab":UNL.clear();UI.tab=ds.v;try{localStorage.setItem("leeway-tab",ds.v)}catch(_){}try{history.replaceState(null,"","#"+ds.v)}catch(_){}render();scrollTo(0,0);break;
     case "day":UI.dayOff=ds.v==="0"?0:UI.dayOff+Number(ds.v);render();break;
     case "toggle":{
+      try{document.activeElement&&document.activeElement.blur()}catch(_){}
+      JUST[ds.t+ds.id+ds.m]=Date.now();if(prefs().hideDone)setTimeout(scheduleRender,1300);
       if(ds.t==="c"){const k=ds.id+"_"+ds.date,o=S.occ.get(k)||{ref:ds.id,date:ds.date},c=S.chores.get(ds.id);if(!c)break;const db={...choreDoneBy(o)};const now=!db[ds.m];if(now)db[ds.m]=true;else delete db[ds.m];const as=choreAssignees(c,parse(ds.date));put("occ",k,{...o,ref:ds.id,date:ds.date,doneBy:db,done:as.length>0&&as.every(x=>db[x]),by:""});if(now){burst(e.clientX,e.clientY,"⭐");pruneOcc()}}
       else{const x=S.tasks.get(ds.id);if(!x)break;const done=!x.done;put("tasks",x.id,{...x,done,doneOn:done?key(today()):""});if(done)burst(e.clientX,e.clientY,"⭐")}
       break}
@@ -882,6 +902,8 @@ document.addEventListener("click",e=>{
     case "mv":moveChore(ds.id,Number(ds.v));break;
     case "autosort":resetOrder(ds.v);break;
     case "addslot":{openForm("chore");const kids=members().filter(m=>m.kind==="kid").map(m=>m.id);Object.assign(F.d,{slot:ds.v,mode:"together",rot:kids.length?kids:members().map(m=>m.id),emoji:"⭐"});renderSheet();break}
+    case "pref":setPref(ds.v,!prefs()[ds.v]);break;
+    case "showdone":UI.showDone=!UI.showDone;render();break;
     case "showpaused":UI.showPaused=!UI.showPaused;render();break;
     case "allday":UI.allDay=!UI.allDay;try{localStorage.setItem("leeway-allday",UI.allDay?"1":"0")}catch(_){}render();break;
     case "plantog":{const i=Number(ds.v),pl=F.d.plan=F.d.plan||{},arr=pl[i]=(pl[i]||[]).slice();const j=arr.indexOf(ds.m);j>=0?arr.splice(j,1):arr.push(ds.m);pl[i]=arr;renderSheet();break}
