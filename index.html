@@ -188,6 +188,11 @@ h2.sec .sp{flex:1}
 .item.fading{animation:fadeout 1.2s ease forwards}
 @keyframes fadeout{0%,55%{opacity:1}100%{opacity:.25}}
 .donebtn{width:100%;text-align:left}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.rcard{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);text-align:left;min-height:84px}
+.rcard .x{font-size:34px;flex:0 0 auto}.rcard .t{flex:1;min-width:0}.rcard .t b{display:block;font-size:18px}
+.rcard small{display:block;color:var(--muted);font-weight:700;font-size:13px}.rcard .steps{display:block;font-size:17px;margin-top:4px;letter-spacing:2px;overflow-wrap:anywhere}
+.rcard .who{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end;max-width:76px}
 .item.sorting{min-height:56px;border:2px dashed var(--line)}.item.sorting .mv{padding:0}
 .item.sorting .mv button{width:46px;height:30px;font-size:15px}
 .setrow{display:flex;gap:14px;align-items:center}.setrow>span{flex:1;min-width:0}.setrow small{display:block;font-weight:700;margin-top:2px}
@@ -340,8 +345,8 @@ const EMOJI_CATS=[
 const EMOJI_THINGS=[...new Set(EMOJI_CATS.flatMap(c=>c[3]))];
 
 /* ---------- Datenspeicher (geteilt über db, sonst lokal) ---------- */
-const COLS=["members","chores","tasks","shopping","rides","events","occ","lists","stats"];
-const COLMAP={chore:"chores",task:"tasks",ride:"rides",event:"events",member:"members",list:"lists"};
+const COLS=["members","chores","tasks","shopping","rides","events","occ","lists","stats","routines"];
+const COLMAP={routine:"routines",chore:"chores",task:"tasks",ride:"rides",event:"events",member:"members",list:"lists"};
 const S={}; COLS.forEach(c=>S[c]=new Map());
 let mode="loading", loadErr="", live=null;
 const LKEY="leeway-familienboard-v1";
@@ -370,13 +375,13 @@ const SLOT=Object.fromEntries(SLOTS.map(x=>[x[0],x])), SLOT_ORDER=["morgen","mit
 function curSlot(){const h=new Date().getHours();return h<11?"morgen":h<14?"mittag":h<18?"nachmittag":"abend"}
 const MODES={rotate:"Abwechselnd",together:"Alle gemeinsam",plan:"Feste Tage pro Person"};
 function choreDue(c,d){if(c.state==="pause"||key(d)<c.start)return false;if(c.mode==="plan")return((c.plan||{})[dow(d)]||[]).some(id=>member(id));return (c.days||[]).includes(dow(d))}
-function choreBase(c,d){
+function choreBase(c,d,sl){
   if(c.mode==="together")return (c.rot||[]).filter(id=>member(id));
   if(c.mode==="plan")return ((c.plan||{})[dow(d)]||[]).filter(id=>member(id));
-  const w=choreWho(c,d,true);return w?[w]:[];
+  const w=choreWho(c,d,true,sl);return w?[w]:[];
 }
-function choreAssignees(c,d,ignoreOverride){
-  let ids=choreBase(c,d); const o=occ(c.id,d);
+function choreAssignees(c,d,ignoreOverride,sl){
+  let ids=choreBase(c,d,sl); const o=occ(c.id,d);
   if(!ignoreOverride&&o){if(o.who&&member(o.who)&&(!c.mode||c.mode==="rotate"))ids=[o.who];if(o.swap)ids=ids.map(id=>o.swap[id]&&member(o.swap[id])?o.swap[id]:id)}
   return [...new Set(ids)];
 }
@@ -392,10 +397,10 @@ function choreRotIndex(c,d){
   if(c.rhythm==="month")return (d.getFullYear()*12+d.getMonth())-(st.getFullYear()*12+st.getMonth());
   return 0;
 }
-function choreWho(c,d,ignoreOverride){
+function choreWho(c,d,ignoreOverride,sl){
   const o=occ(c.id,d); if(!ignoreOverride&&o&&o.who&&member(o.who))return o.who;
   const rot=(c.rot||[]).filter(id=>member(id)); if(!rot.length)return null;
-  const i=choreRotIndex(c,d); return rot[((i%rot.length)+rot.length)%rot.length];
+  let i=choreRotIndex(c,d); const ss=choreSlots(c); if(sl&&ss.length>1&&c.rhythm==="each")i=i*ss.length+Math.max(0,ss.indexOf(sl)); return rot[((i%rot.length)+rot.length)%rot.length];
 }
 const rideOn=(r,d)=>r.repeat==="weekly"?(dow(parse(r.date))===dow(d)&&key(d)>=r.date&&(!r.until||key(d)<=r.until)):r.date===key(d);
 function rideDriver(r,d){const o=occ(r.id,d);if(o&&o.driver!==undefined)return o.driver||"";return r.driver||""}
@@ -469,7 +474,7 @@ function viewHeute(){
   const itemHtml=(i,m)=>`<div class="item ${i.done?"done":""} ${i.done&&prefs().hideDone&&!UI.showDone?"fading":""}"><button class="ic" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-hidden="true" tabindex="-1">${esc(i.emoji)}</button><button class="tx" style="text-align:left" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}">${esc(i.title)}${i.sub?`<small>${esc(i.sub)}</small>`:""}</button><button class="check" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-label="${i.done?"Rückgängig":"Erledigt"}">${i.done?"✓":""}</button><button class="more" data-act="itemmenu" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-label="Mehr">⋯</button></div>`;
   for(const m of ms){
     const its=[];
-    for(const c of list("chores")) if(choreDue(c,d)&&choreAssignees(c,d).includes(m.id)){const o=occ(c.id,d);const swapped=o&&((o.who===m.id&&!choreBase(c,d).includes(m.id))||(o.swap&&Object.values(o.swap).includes(m.id)&&!choreBase(c,d).includes(m.id)));its.push({t:"c",id:c.id,emoji:c.emoji,title:c.title,slot:c.slot||"any",rank:sortKey(c),created:c.created||0,done:isChoreDone(c,d,m.id),sub:swapped?"übernommen":""})}
+    for(const c of list("chores")) if(choreDue(c,d)){const o=occ(c.id,d),ss=choreSlots(c);for(const sl of ss){const s1=ss.length>1?sl:null;if(!choreAssignees(c,d,false,s1).includes(m.id))continue;const base=choreBase(c,d,s1);const swapped=o&&((o.who===m.id&&!base.includes(m.id))||(o.swap&&Object.values(o.swap).includes(m.id)&&!base.includes(m.id)));const ref=s1?c.id+"@"+sl:c.id;its.push({t:"c",id:ref,emoji:c.emoji,title:c.title,slot:sl,rank:sortKey(c,sl),created:c.created||0,done:!!choreDoneBy(S.occ.get(ref+"_"+dk))[m.id],sub:swapped?"übernommen":""})}}
     for(const x of list("tasks")) if(x.who===m.id&&(x.date===dk||(isToday&&x.date<dk&&!x.done)))its.push({t:"t",id:x.id,emoji:x.emoji||"📝",title:x.title,slot:x.date<dk?"any":(x.slot||"any"),rank:x.date<dk?0:autoRank(x.title,x.slot||"any")+.5,created:x.created||0,done:!!x.done,sub:x.date<dk?"seit "+shortDate(parse(x.date)):""});
     const done=its.filter(i=>i.done).length, pct=its.length?Math.round(done/its.length*100):0;
     h+=`<section class="col" style="--pc:${esc(m.color)}"><div class="colhead">${avatar(m)}<div style="min-width:0;flex:1"><div class="nm">${esc(m.name)}</div><div class="meta">${its.length?done+" von "+its.length+" erledigt":"Heute frei"}</div><div class="bar"><i style="width:${pct}%"></i></div></div><div class="stars" title="Sterne diese Woche">⭐ ${weekStars(m.id)}</div></div><div class="items">`;
@@ -483,7 +488,7 @@ function viewHeute(){
       if(hide)g=g.filter(i=>!i.done||Date.now()-(JUST[i.t+i.id+m.id]||0)<1200);if(!g.length)continue;
       if(focus&&si>=0&&si<ci){g=g.filter(i=>!i.done);if(!g.length)continue;label="Noch offen · "+S0[2].toLowerCase()}
       if(focus&&si===ci){label="Jetzt · "+S0[2];cls="now"}
-      const cids=g.filter(i=>i.t==="c").map(i=>i.id), sortHtml=i=>{const k=cids.indexOf(i.id);return `<div class="item sorting"><span class="ic">${esc(i.emoji)}</span><span class="tx">${esc(i.title)}</span>${k<0?`<span class="muted" style="font-size:13px;font-weight:700;padding-right:8px">einmalig</span>`:`<span class="mv"><button data-act="mvday" data-id="${esc(i.id)}" data-ids="${esc(cids.join(","))}" data-v="-1" ${k===0?"disabled":""} aria-label="Nach oben">▲</button><button data-act="mvday" data-id="${esc(i.id)}" data-ids="${esc(cids.join(","))}" data-v="1" ${k===cids.length-1?"disabled":""} aria-label="Nach unten">▼</button></span>`}</div>`};
+      const cids=g.filter(i=>i.t==="c").map(i=>i.id), sortHtml=i=>{const k=cids.indexOf(i.id);return `<div class="item sorting"><span class="ic">${esc(i.emoji)}</span><span class="tx">${esc(i.title)}</span>${k<0?`<span class="muted" style="font-size:13px;font-weight:700;padding-right:8px">einmalig</span>`:`<span class="mv"><button data-act="mvday" data-sl="${sl}" data-id="${esc(i.id)}" data-ids="${esc(cids.join(","))}" data-v="-1" ${k===0?"disabled":""} aria-label="Nach oben">▲</button><button data-act="mvday" data-sl="${sl}" data-id="${esc(i.id)}" data-ids="${esc(cids.join(","))}" data-v="1" ${k===cids.length-1?"disabled":""} aria-label="Nach unten">▼</button></span>`}</div>`};
       h+=`<div class="slothd ${cls}">${esc(label)}</div>`+g.map(i=>UI.sortMode?sortHtml(i):itemHtml(i,m)).join("");shown+=g.length;
     }
     if(!its.length)h+=`<div class="muted" style="text-align:center;padding:8px;font-weight:700">Nichts zu tun 😌</div>`;
@@ -615,22 +620,25 @@ const RANK_RULES=[
  [/aufräumen/,550],[/pflanze|gießen|garten/,560],[/schultasche packen|ranzen packen/,600]
 ];
 function autoRank(title,slot){const t=String(title||"").toLowerCase();for(const r of RANK_RULES){if(r[2]&&r[2]!==slot)continue;if(r[0].test(t))return r[1]}return 500}
+const choreSlots=c=>Array.isArray(c.slots)&&c.slots.length?c.slots:[c.slot||"any"];
+const routineOf=c=>c&&c.routine?S.routines.get(c.routine):null;
+const seqIn=sl=>(a,b)=>sortKey(a,sl)-sortKey(b,sl)||(a.created||0)-(b.created||0)||String(a.title).localeCompare(b.title);
 const sortKey=(c,slot)=>typeof c.order==="number"?c.order:autoRank(c.title,slot||c.slot||"any");
 const bySeq=(a,b)=>sortKey(a)-sortKey(b)||(a.created||0)-(b.created||0)||String(a.title).localeCompare(b.title);
-function moveChore(id,dir,ids){
-  const c=S.chores.get(id); if(!c)return; const sl=c.slot||"any";
-  const g=list("chores").filter(x=>x.state!=="pause"&&(x.slot||"any")===sl&&(!ids||ids.includes(x.id))).sort(bySeq);
+function moveChore(id,dir,ids,slp){
+  const c=S.chores.get(id); if(!c)return; const sl=slp||choreSlots(c)[0];
+  const g=list("chores").filter(x=>x.state!=="pause"&&choreSlots(x).includes(sl)&&(!ids||ids.includes(x.id))).sort(seqIn(sl));
   const i=g.findIndex(x=>x.id===id), j=i+dir; if(i<0||j<0||j>=g.length)return;
-  const keys=g.map(x=>sortKey(x)); for(let k=1;k<keys.length;k++)if(keys[k]<=keys[k-1])keys[k]=keys[k-1]+1;
+  const keys=g.map(x=>sortKey(x,sl)); for(let k=1;k<keys.length;k++)if(keys[k]<=keys[k-1])keys[k]=keys[k-1]+1;
   [g[i],g[j]]=[g[j],g[i]];
   g.forEach((x,k)=>{if(x.order!==keys[k])put("chores",x.id,{...x,order:keys[k]})});
 }
-function resetOrder(sl){for(const c of list("chores"))if((c.slot||"any")===sl&&typeof c.order==="number"){const n={...c};delete n.order;put("chores",c.id,n)}toast("Wieder automatisch sortiert")}
+function resetOrder(sl){for(const c of list("chores"))if(choreSlots(c).includes(sl)&&typeof c.order==="number"){const n={...c};delete n.order;put("chores",c.id,n)}toast("Wieder automatisch sortiert")}
 
-function blockData(b){const kids=members().filter(m=>m.kind==="kid").map(m=>m.id);return{emoji:b[0],title:b[1],days:b[2].slice(),mode:b[3],rhythm:b[4],slot:b[5],rot:b[6]==="kids"&&kids.length?kids:members().map(m=>m.id),plan:{}}}
+function blockData(b){const kids=members().filter(m=>m.kind==="kid").map(m=>m.id);return{emoji:b[0],title:b[1],days:b[2].slice(),mode:b[3],rhythm:b[4],slot:b[5],slots:[b[5]],rot:b[6]==="kids"&&kids.length?kids:members().map(m=>m.id),plan:{}}}
 function choreSummary(c){
   const days=(c.days||[]).length===7?"täglich":(c.days||[]).slice().sort().map(i=>DOW[i]).join(", ");
-  const sl=SLOT[c.slot||"any"]; const when=sl[0]==="any"?"🕐 irgendwann":sl[1]+" "+sl[2].toLowerCase();
+  const ss=choreSlots(c); const when=ss[0]==="any"?"🕐 irgendwann":ss.map(x=>SLOT[x][1]).join("")+" "+ss.map(x=>SLOT[x][2].toLowerCase()).join(" + ");
   if(c.mode==="plan")return when+" · feste Tage pro Person";
   if(c.mode==="together")return when+" · "+days+" · alle gemeinsam";
   return when+" · "+days+" · "+(RHYTHM[c.rhythm]||"");
@@ -647,13 +655,16 @@ function viewDienste(){
   let h=`<h2 class="sec">⭐ Schnell anlegen<span class="sp"></span><button class="btn soft small" data-act="catalog">🧩 Alle Bausteine</button><button class="btn small" data-act="new" data-k="chore">＋ Eigener Dienst</button></h2>`;
   h+=fb.length?`<div class="blocks">${fb.map(blockBtn).join("")}</div>`:`<div class="empty">Noch keine Lieblings-Bausteine. Unter „🧩 Alle Bausteine“ mit ☆ auswählen.</div>`;
   const all=list("chores"), act=all.filter(c=>c.state!=="pause"), paused=all.filter(c=>c.state==="pause");
-  h+=`<h2 class="sec">🔁 Eure Dienste <span class="muted" style="font-size:16px;font-weight:700">${act.length}</span></h2><p class="muted" style="margin:-4px 0 10px;font-weight:700">So stehen sie auch bei „Heute“ untereinander. Neue Dienste sortieren sich sinnvoll ein, mit ▲▼ könnt ihr selbst verschieben.</p>`;
+  const rts=list("routines").sort((a,b)=>SLOT_ORDER.indexOf(a.slot)-SLOT_ORDER.indexOf(b.slot)||(a.created||0)-(b.created||0));
+  h+=`<h2 class="sec">📋 Eure Routinen<span class="sp"></span><button class="btn soft small" data-act="new" data-k="routine">＋ Neue Routine</button></h2>`;
+  h+=rts.length?`<div class="rgrid">${rts.map(r=>{const st=list("chores").filter(c=>c.routine===r.id&&c.state!=="pause").sort(seqIn(r.slot));const S0=SLOT[r.slot||"any"];return `<button class="rcard" data-act="edit" data-k="routine" data-id="${esc(r.id)}"><span class="x">${esc(r.emoji)}</span><span class="t"><b>${esc(r.name)}</b><small>${S0[1]} ${esc(S0[2])} · ${st.length===1?"1 Schritt":st.length+" Schritte"}</small><span class="steps">${st.map(c=>esc(c.emoji)).join(" ")||"Noch leer"}</span></span><span class="who">${(r.rot||[]).map(member).filter(Boolean).map(m=>avatar(m,true)).join("")}</span></button>`}).join("")}</div>`:`<div class="empty">Noch keine Routinen. Legt eine eigene an oder holt euch unter „🧩 Alle Bausteine“ eine fertige Morgen- oder Abendroutine.</div>`;
+  h+=`<h2 class="sec">🔁 Einzelne Dienste <span class="muted" style="font-size:16px;font-weight:700">${act.filter(c=>!routineOf(c)).length}</span></h2><p class="muted" style="margin:-4px 0 10px;font-weight:700">So stehen sie auch bei „Heute“ untereinander. Neue Dienste sortieren sich sinnvoll ein, mit ▲▼ könnt ihr selbst verschieben.</p>`;
   if(!all.length)return h+`<div class="empty">Noch keine Dienste. Tippe oben auf einen Baustein.</div>`;
-  const row=(c,i,g)=>{const ppl=c.mode==="plan"?[...new Set(Object.values(c.plan||{}).flat())].map(member).filter(Boolean):(c.rot||[]).map(member).filter(Boolean);
-    return `<button class="crow ${c.state==="pause"?"paused":""}" data-act="edit" data-k="chore" data-id="${esc(c.id)}"><span class="x">${esc(c.emoji)}</span><span class="t"><b>${esc(c.title)}</b><small>${esc(choreSummary(c))}</small></span><span class="who">${ppl.map(m=>avatar(m,true)).join("")}</span></button>`+(g&&c.state!=="pause"?`<span class="mv"><button data-act="mv" data-id="${esc(c.id)}" data-v="-1" ${i===0?"disabled":""} aria-label="Nach oben">▲</button><button data-act="mv" data-id="${esc(c.id)}" data-v="1" ${i===g.length-1?"disabled":""} aria-label="Nach unten">▼</button></span>`:"")};
+  const row=(c,i,g,sl)=>{const ppl=c.mode==="plan"?[...new Set(Object.values(c.plan||{}).flat())].map(member).filter(Boolean):(c.rot||[]).map(member).filter(Boolean);
+    return `<button class="crow ${c.state==="pause"?"paused":""}" data-act="edit" data-k="chore" data-id="${esc(c.id)}"><span class="x">${esc(c.emoji)}</span><span class="t"><b>${esc(c.title)}</b><small>${esc(choreSummary(c))}</small></span><span class="who">${ppl.map(m=>avatar(m,true)).join("")}</span></button>`+(g&&c.state!=="pause"?`<span class="mv"><button data-act="mv" data-sl="${sl}" data-id="${esc(c.id)}" data-v="-1" ${i===0?"disabled":""} aria-label="Nach oben">▲</button><button data-act="mv" data-sl="${sl}" data-id="${esc(c.id)}" data-v="1" ${i===g.length-1?"disabled":""} aria-label="Nach unten">▼</button></span>`:"")};
   h+=`<div class="depts">`;
-  for(const sl of [...SLOT_ORDER,"any"]){const g=act.filter(c=>(c.slot||"any")===sl).sort(bySeq);if(!g.length)continue;const man=g.some(c=>typeof c.order==="number");
-    h+=`<div class="dept"><h3>${SLOT[sl][1]} ${esc(SLOT[sl][2])} <span style="opacity:.7">· ${g.length}</span><span class="sp"></span>${man?`<button class="lnk" data-act="autosort" data-v="${sl}">↺ automatisch</button>`:""}<button class="lnk" data-act="addslot" data-v="${sl}">＋ hinzufügen</button></h3><div class="dlist">${g.map((c,i)=>`<div class="crw">${row(c,i,g)}</div>`).join("")}</div></div>`}
+  for(const sl of [...SLOT_ORDER,"any"]){const g=act.filter(c=>!routineOf(c)&&choreSlots(c).includes(sl)).sort(seqIn(sl));if(!g.length)continue;const man=g.some(c=>typeof c.order==="number");
+    h+=`<div class="dept"><h3>${SLOT[sl][1]} ${esc(SLOT[sl][2])} <span style="opacity:.7">· ${g.length}</span><span class="sp"></span>${man?`<button class="lnk" data-act="autosort" data-v="${sl}">↺ automatisch</button>`:""}<button class="lnk" data-act="addslot" data-v="${sl}">＋ hinzufügen</button></h3><div class="dlist">${g.map((c,i)=>`<div class="crw">${row(c,i,g,sl)}</div>`).join("")}</div></div>`}
   h+=`</div>`;
   if(paused.length){h+=`<button class="later" style="width:100%;text-align:left;margin-top:4px" data-act="showpaused">⏸️ ${paused.length} pausiert ${UI.showPaused?"· ausblenden":"· anzeigen"}</button>`;if(UI.showPaused)h+=`<div class="dlist" style="margin-top:8px">${paused.map(c=>`<div class="crw">${row(c)}</div>`).join("")}</div>`}
   return h;
@@ -742,7 +753,8 @@ function render(){
 let F=null;
 const memberOpts=()=>members().map(m=>[m.id,m.emoji+" "+m.name,m.color]);
 const SPECS={
-  chore:{title:"Dienst",nw:"Neuer Dienst",fields:[["title","text","Was ist zu tun?"],["emoji","emojicat","Bild"],["slot","slot","Wann am Tag?"],["mode","chips","Wer macht es?",()=>Object.entries(MODES)],["rot","chips","Wer wechselt sich ab? (Reihenfolge = Tippen)",memberOpts,{multi:true,ordered:true,show:d=>(d.mode||"rotate")==="rotate"}],["rot","chips","Wer macht es? (alle Ausgewählten)",memberOpts,{multi:true,show:d=>d.mode==="together"}],["days","days","An welchen Tagen?",null,{show:d=>d.mode!=="plan"}],["rhythm","chips","Wie oft wird gewechselt?",()=>Object.entries(RHYTHM),{show:d=>(d.mode||"rotate")==="rotate"}],["plan","plan","Wer macht es an welchem Tag?",null,{show:d=>d.mode==="plan"}],["_prev","preview","So sieht die Woche aus"],["state","chips","Anzeigen",()=>[["aktiv","✅ Aktiv"],["pause","⏸️ Pausiert (ausgeblendet)"]]]]},
+  chore:{title:"Dienst",nw:"Neuer Dienst",fields:[["title","text","Was ist zu tun?"],["emoji","emojicat","Bild"],["slots","slots","Wann am Tag? Mehrfach antippen geht auch"],["mode","chips","Wer macht es?",()=>Object.entries(MODES)],["rot","chips","Wer wechselt sich ab? (Reihenfolge = Tippen)",memberOpts,{multi:true,ordered:true,show:d=>(d.mode||"rotate")==="rotate"}],["rot","chips","Wer macht es? (alle Ausgewählten)",memberOpts,{multi:true,show:d=>d.mode==="together"}],["days","days","An welchen Tagen?",null,{show:d=>d.mode!=="plan"}],["rhythm","chips","Wie oft wird gewechselt?",()=>Object.entries(RHYTHM),{show:d=>(d.mode||"rotate")==="rotate"}],["plan","plan","Wer macht es an welchem Tag?",null,{show:d=>d.mode==="plan"}],["_prev","preview","So sieht die Woche aus"],["state","chips","Anzeigen",()=>[["aktiv","✅ Aktiv"],["pause","⏸️ Pausiert (ausgeblendet)"]]]]},
+  routine:{title:"Routine",nw:"Neue Routine",fields:[["name","text","Name der Routine"],["emoji","emojicat","Bild"],["slot","slot","Wann am Tag?"],["rot","chips","Für wen?",memberOpts,{multi:true}],["_steps","steps","Schritte (in dieser Reihenfolge)"]]},
   task:{title:"Aufgabe",nw:"Neue Aufgabe",fields:[["title","text","Was ist zu tun?"],["emoji","emojicat","Bild"],["who","chips","Für wen?",memberOpts],["date","date","Wann?"],["slot","slot","Tageszeit"]]},
   ride:{title:"Fahrt",nw:"Neue Fahrt",fields:[["title","text","Wohin / was?"],["emoji","emoji","Bild",["🚗","⚽","🏊","🎵","🎨","🏫","🩺","🎂","🛝","🐴","🥋","🩰"]],["date","date","Datum"],["time","time","Beginn"],["end","time","Ende / Abholung (optional)"],["_dur","dur","Oder Dauer antippen"],["repeat","chips","Wie oft?",()=>[["none","Einmal"],["weekly","Jede Woche"]]],["kids","chips","Wer wird gefahren?",memberOpts,{multi:true}],["driver","chips","Wer fährt?",()=>[["","Noch offen"],...adults().map(m=>[m.id,m.emoji+" "+m.name,m.color])]],["place","text","Ort (optional)"]]},
   event:{title:"Termin",nw:"Neuer Termin",fields:[["title","text","Was steht an?"],["emoji","emoji","Bild",["📅","🎂","🏫","🩺","🦷","🎉","✈️","👵","⚽","🎵","🍽️","🎄"]],["date","date","Datum"],["time","time","Beginn (leer = ganztags)"],["end","time","Ende"],["_dur","dur","Oder Dauer antippen"],["who","chips","Wer? (nichts gewählt = alle)",memberOpts,{multi:true}],["repeat","chips","Wiederholen",()=>[["none","Nein"],["weekly","Jede Woche"],["yearly","Jedes Jahr"]]]]},
@@ -752,6 +764,7 @@ const SPECS={
 function defaults(k,ds){
   const t=key(today());
   if(k==="chore")return{title:"",emoji:"🍽️",rot:members().map(m=>m.id),days:[0,1,2,3,4,5,6],rhythm:"each",slot:"any",mode:"rotate",plan:{},state:"aktiv",start:key(addDays(today(),-dow(today())))};
+  if(k==="routine"){const kids=members().filter(m=>m.kind==="kid").map(m=>m.id);return{name:"",emoji:"🌅",slot:"morgen",rot:kids.length?kids:members().map(m=>m.id)}}
   if(k==="task")return{title:"",emoji:"📝",slot:"any",who:ds.who||(members()[0]||{}).id||"",date:ds.date||t,done:false};
   if(k==="ride")return{title:"",emoji:"⚽",date:ds.date||t,time:"16:00",end:"17:30",repeat:"weekly",kids:members().filter(m=>m.kind==="kid").map(m=>m.id),driver:"",place:""};
   if(k==="event")return{title:"",emoji:"📅",date:ds.date||t,time:"",end:"",who:[],repeat:"none"};
@@ -761,9 +774,10 @@ function defaults(k,ds){
 function openForm(k,id,ds={}){
   const base=id?S[COLMAP[k]].get(id):null;
   F={k,id:id||null,d:base?JSON.parse(JSON.stringify(base)):defaults(k,ds),confirm:false};
+  if(k==="chore"&&!(F.d.slots&&F.d.slots.length))F.d.slots=[F.d.slot||"any"];
   renderSheet(true);
 }
-function closeSheet(){F=null;$("#sheetRoot").innerHTML=""}
+function closeSheet(){F=null;$("#sheetRoot").innerHTML="";if(UI.backTo){const r=UI.backTo;UI.backTo=null;if(S.routines.get(r))openForm("routine",r)}}
 function renderSheet(first){
   if(!F)return;
   if(F.k==="itemmenu")return renderItemMenu();
@@ -787,6 +801,8 @@ function renderSheet(first){
     else if(type==="tpl"){if(F.id){h+=`</div>`;continue}h+=`<div class="lb">${label}</div><div class="chips">${LIST_TPL.map((t,i)=>`<button class="chip ${F.tpl===i?"on":""}" data-act="listtpl" data-i="${i}">${t[0]} ${esc(t[1])}</button>`).join("")}</div>`}
     else if(type==="pin"){const has=!!d.pin&&!d.pinRemove;h+=`<div class="lb">${label}</div><div class="chips" style="margin-bottom:8px"><button class="chip ${has||d.pinWant||d.pinNew?"":"on"}" data-act="pinoff">Ohne PIN</button><button class="chip ${has||d.pinNew||d.pinWant?"on":""}" data-act="pinon">🔒 Mit PIN</button></div>${(d.pinWant||(has&&d.pinChange))?`<input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="f_pinNew" data-f="pinNew" value="${esc(d.pinNew||"")}" placeholder="4 Ziffern" autocomplete="off">`:""}${has&&!d.pinChange?`<p class="muted" style="font-weight:700;margin:6px 0 0">PIN ist gesetzt. <button class="chip" data-act="pinchange" style="min-height:40px">PIN ändern</button></p>`:""}<p class="muted" style="font-weight:700;margin:6px 0 0">Schützt vor neugierigen Kinderaugen. Ist kein Tresor: Erwachsene mit Zugang zum Board könnten die Daten technisch trotzdem auslesen.</p>`}
     else if(type==="slot")h+=`<div class="lb">${label}</div><div class="chips">${SLOTS.map(x=>`<button class="chip ${(d[fk]||"any")===x[0]?"on":""}" data-act="fset" data-f="${fk}" data-v="${x[0]}">${x[1]} ${esc(x[2])}</button>`).join("")}</div>`;
+    else if(type==="slots")h+=`<div class="lb">${label}</div><div class="chips">${SLOTS.map(x=>`<button class="chip ${(d.slots||[]).includes(x[0])?"on":""}" data-act="slottog" data-v="${x[0]}">${x[1]} ${esc(x[2])}</button>`).join("")}</div>${(d.slots||[]).length>1?`<p class="muted" style="font-weight:700;margin:6px 0 0">Erscheint ${d.slots.length}× am Tag und wird jedes Mal einzeln abgehakt.</p>`:""}`;
+    else if(type==="steps")h+=`<div class="lb">${label}</div>`+routineSteps(d);
     else if(type==="plan"){const pl=d.plan||{};h+=`<div class="lb">${label}</div><div class="plangrid" style="--n:${members().length}"><span></span>${DOW.map(x=>`<span class="pd">${x}</span>`).join("")}<span></span>${members().map(m=>`<span class="pm">${esc(m.emoji)} ${esc(m.name)}</span>${DOW.map((x,i)=>{const on=(pl[i]||[]).includes(m.id);return `<button class="pc ${on?"on":""}" style="--pc:${esc(m.color)}" data-act="plantog" data-m="${esc(m.id)}" data-v="${i}" aria-label="${esc(m.name)} am ${DOWL[i]}">${on?esc(m.emoji):""}</button>`}).join("")}<button class="pr" data-act="planrow" data-m="${esc(m.id)}">alle</button>`).join("")}</div><p class="muted" style="font-weight:700;margin:6px 0 0">Tippe die Tage an, an denen die Person dran ist. Mehrere Personen am selben Tag sind möglich.</p>`}
     else if(type==="preview")h+=`<div class="lb">${label}</div>${chorePreview(d)}`;
     h+=`</div>`;
@@ -797,6 +813,20 @@ function renderSheet(first){
   const ns=$("#sheetRoot .sheet"); if(ns)ns.scrollTop=top;
   if(first&&!F.id){const i=$("#sheetRoot input[type=text]");if(i&&matchMedia("(pointer:fine)").matches)i.focus()}
 }
+function routineSteps(d){
+  if(!F.id)return `<p class="muted" style="font-weight:700;margin:0">Erst speichern, dann könnt ihr hier Schritte hinzufügen.</p>`;
+  const st=list("chores").filter(c=>c.routine===F.id).sort((a,b)=>SLOT_ORDER.indexOf(choreSlots(a)[0])-SLOT_ORDER.indexOf(choreSlots(b)[0])||seqIn(d.slot)(a,b)), ids=st.map(c=>c.id).join(",");
+  let h=st.length?`<div class="dlist">${st.map((c,i)=>`<div class="crw"><button class="crow ${c.state==="pause"?"paused":""}" data-act="edit" data-k="chore" data-id="${esc(c.id)}"><span class="x">${esc(c.emoji)}</span><span class="t"><b>${esc(c.title)}</b><small>${esc(choreSummary(c))}</small></span></button><span class="mv"><button data-act="rmv" data-id="${esc(c.id)}" data-ids="${ids}" data-v="-1" ${i===0?"disabled":""} aria-label="Nach oben">▲</button><button data-act="rmv" data-id="${esc(c.id)}" data-ids="${ids}" data-v="1" ${i===st.length-1?"disabled":""} aria-label="Nach unten">▼</button></span><button class="more" data-act="rstepdel" data-id="${esc(c.id)}" aria-label="Schritt löschen">✕</button></div>`).join("")}</div>`:`<p class="muted" style="font-weight:700;margin:0 0 8px">Noch keine Schritte.</p>`;
+  h+=`<div class="shopadd" style="margin-top:10px"><input type="text" id="f__new" data-f="_new" value="${esc(d._new||"")}" placeholder="Neuer Schritt, z. B. Kaninchen füttern" autocomplete="off"><button class="btn" data-act="raddstep">＋ Schritt</button></div>`;
+  const have=new Set(st.map(c=>norm(c.title)));
+  const sug=BLOCKS.filter(b=>b[5]===d.slot&&!have.has(norm(b[1]))).slice(0,14);
+  if(sug.length)h+=`<div class="lb" style="margin-top:12px">Vorschläge</div><div class="chips">${sug.map(b=>`<button class="chip" data-act="raddblock" data-i="${BLOCKS.indexOf(b)}">${b[0]} ${esc(b[1])}</button>`).join("")}</div>`;
+  const loose=list("chores").filter(c=>!routineOf(c)&&choreSlots(c).includes(d.slot));
+  if(loose.length)h+=`<div class="lb" style="margin-top:12px">Vorhandene Dienste übernehmen</div><div class="chips">${loose.map(c=>`<button class="chip" data-act="rattach" data-id="${esc(c.id)}">${esc(c.emoji)} ${esc(c.title)}</button>`).join("")}</div>`;
+  return h;
+}
+function routineStepData(r,title,emoji,days){return{emoji:emoji||guessEmoji(title),title,routine:F.id,slot:r.slot,slots:[r.slot],days:days||[0,1,2,3,4,5,6],rot:(r.rot||[]).slice(),mode:"together",rhythm:"each",plan:{},state:"aktiv",start:key(addDays(today(),-dow(today()))),created:Date.now()}}
+function guessEmoji(t){const n=norm(t);const b=BLOCKS.find(x=>norm(x[1])===n)||BLOCKS.find(x=>{const w=norm(x[1]).split(" ")[0];return w.length>3&&n.includes(w)});if(b)return b[0];const K=[["stall","🪣"],["fegen","🧹"],["kehr","🧹"],["saug","🧹"],["wasser","🚰"],["heu","🌾"],["futter","🥕"],["müll","🗑️"],["wäsche","🧺"],["bett","🛏️"],["zahn","🪥"],["zähne","🪥"],["dusch","🚿"],["bad","🛁"],["lesen","📖"],["hund","🐕"],["katze","🐈"],["kaninchen","🐇"],["tisch","🍴"],["spül","🍽️"],["schuh","👟"],["jacke","🧥"],["hände","🧼"],["anzieh","👕"],["aufräum","🧸"],["schule","🎒"],["hausaufgab","✏️"],["essen","🍽️"],["blume","🌷"],["gieß","🪴"]];const k=K.find(x=>n.includes(x[0]));return k?k[1]:"⭐"}
 function chorePreview(d){
   const c={...d,id:"_p",start:d.start||key(today())}; const t=today(); let out=[];
   for(let i=0;i<7;i++){const x=addDays(t,i);if(!choreDue(c,x)){out.push(`<div class="off"><span>·</span>${i===0?"Heute":esc(DOW[dow(x)])}</div>`);continue}const as=choreAssignees(c,x,true).map(member).filter(Boolean);out.push(`<div><span>${as.length?as.map(m=>esc(m.emoji)).join(""):"❔"}</span>${i===0?"Heute":esc(DOW[dow(x)])}</div>`)}
@@ -812,11 +842,12 @@ function renderItemMenu(){
 }
 function saveForm(){
   const sp=SPECS[F.k], d=F.d;
-  const titleKey=F.k==="member"||F.k==="list"?"name":"title";
-  if(!String(d[titleKey]||"").trim()){toast(F.k==="member"||F.k==="list"?"Bitte einen Namen eingeben.":"Bitte kurz eintragen, worum es geht.");const i=$("#f_"+titleKey);if(i)i.focus();return}
+  const titleKey=F.k==="member"||F.k==="list"||F.k==="routine"?"name":"title";
+  if(!String(d[titleKey]||"").trim()){toast(titleKey==="name"?"Bitte einen Namen eingeben.":"Bitte kurz eintragen, worum es geht.");const i=$("#f_"+titleKey);if(i)i.focus();return}
   d[titleKey]=String(d[titleKey]).trim().slice(0,80);
   if(F.k==="chore"){
     d.mode=d.mode||"rotate";
+    d.slots=(d.slots&&d.slots.length?d.slots:[d.slot||"any"]).slice().sort((a,b)=>SLOTS.findIndex(x=>x[0]===a)-SLOTS.findIndex(x=>x[0]===b));d.slot=d.slots[0];
     if(d.mode==="plan"){const pl={};for(let i=0;i<7;i++){const v=((d.plan||{})[i]||[]).filter(id=>member(id));if(v.length)pl[i]=v}d.plan=pl;d.days=Object.keys(pl).map(Number);if(!d.days.length){toast("Bitte im Wochenplan mindestens einen Tag antippen.");return}}
     else{if(!(d.days||[]).length){toast("Bitte mindestens einen Tag wählen.");return}if(!(d.rot||[]).length){toast("Bitte mindestens eine Person wählen.");return}}
   }
@@ -829,6 +860,14 @@ function saveForm(){
     if(d.pinRemove)d.pin="";
     delete d.pinNew;delete d.pinWant;delete d.pinChange;delete d.pinRemove;
     UI.listId=id;UNL.add(id);
+  }
+  if(F.k==="routine"){
+    if(!(d.rot||[]).length){toast("Bitte mindestens eine Person wählen.");return}
+    delete d._new; const old=S.routines.get(id), isNew=!F.id;
+    put(col,id,d);
+    if(old)for(const c of list("chores").filter(c=>c.routine===id)){const n={...c,rot:d.rot.slice()};if(n.mode==="rotate")n.mode="together";if(old.slot!==d.slot&&choreSlots(c).length===1&&choreSlots(c)[0]===old.slot){n.slot=d.slot;n.slots=[d.slot]}put("chores",c.id,n)}
+    if(isNew){toast("Routine angelegt. Jetzt Schritte hinzufügen.");openForm("routine",id);return}
+    toast("Routine gespeichert");closeSheet();return;
   }
   put(col,id,d); toast(sp.title+" gespeichert"); closeSheet();
 }
@@ -885,10 +924,10 @@ document.addEventListener("click",e=>{
     case "toggle":{
       try{document.activeElement&&document.activeElement.blur()}catch(_){}
       JUST[ds.t+ds.id+ds.m]=Date.now();if(prefs().hideDone)setTimeout(scheduleRender,1300);
-      if(ds.t==="c"){const k=ds.id+"_"+ds.date,o=S.occ.get(k)||{ref:ds.id,date:ds.date},c=S.chores.get(ds.id);if(!c)break;const db={...choreDoneBy(o)};const now=!db[ds.m];if(now)db[ds.m]=true;else delete db[ds.m];const as=choreAssignees(c,parse(ds.date));put("occ",k,{...o,ref:ds.id,date:ds.date,doneBy:db,done:as.length>0&&as.every(x=>db[x]),by:""});if(now){burst(e.clientX,e.clientY,"⭐");pruneOcc()}}
+      if(ds.t==="c"){const k=ds.id+"_"+ds.date,o=S.occ.get(k)||{ref:ds.id,date:ds.date},c=S.chores.get(ds.id.split("@")[0]);if(!c)break;const db={...choreDoneBy(o)};const now=!db[ds.m];if(now)db[ds.m]=true;else delete db[ds.m];const sl1=ds.id.includes("@")?ds.id.split("@")[1]:null;const as=choreAssignees(c,parse(ds.date),false,sl1);put("occ",k,{...o,ref:ds.id,date:ds.date,doneBy:db,done:as.length>0&&as.every(x=>db[x]),by:""});if(now){burst(e.clientX,e.clientY,"⭐");pruneOcc()}}
       else{const x=S.tasks.get(ds.id);if(!x)break;const done=!x.done;put("tasks",x.id,{...x,done,doneOn:done?key(today()):""});if(done)burst(e.clientX,e.clientY,"⭐")}
       break}
-    case "itemmenu":F={k:"itemmenu",t:ds.t,id:ds.id,date:ds.date,m:ds.m};renderSheet();break;
+    case "itemmenu":F={k:"itemmenu",t:ds.t,id:ds.t==="c"?ds.id.split("@")[0]:ds.id,date:ds.date,m:ds.m};renderSheet();break;
     case "override":{const k=F.id+"_"+F.date,o=S.occ.get(k)||{ref:F.id,date:F.date,done:false},c=S.chores.get(F.id);if(!c)break;
       const base=choreBase(c,parse(F.date));const swap={...(o.swap||{})};let orig=Object.keys(swap).find(x=>swap[x]===F.m)||F.m;if(o.who===F.m&&base.length===1)orig=base[0];
       if(ds.m===orig)delete swap[orig];else swap[orig]=ds.m;put("occ",k,{...o,who:"",swap});toast(ds.m===F.m?"Bleibt wie geplant":"Für diesen Tag übernommen");closeSheet();break}
@@ -897,19 +936,27 @@ document.addEventListener("click",e=>{
     case "rideday":{const r=S.rides.get(ds.id);if(!r)break;UI.tab="fahrten";render();break}
     case "setdriver":{const k=ds.id+"_"+ds.date,r=S.rides.get(ds.id),cur=rideDriver(r,parse(ds.date)),o=S.occ.get(k)||{ref:ds.id,date:ds.date};put("occ",k,{...o,driver:cur===ds.m?"":ds.m});break}
     case "new":openForm(ds.k,null,{date:ds.date,who:ds.who});break;
-    case "edit":openForm(ds.k,ds.id);break;
+    case "edit":UI.backTo=F&&F.k==="routine"&&ds.k==="chore"?F.id:null;openForm(ds.k,ds.id);break;
     case "block":{const b=BLOCKS[Number(ds.i)];openForm("chore");Object.assign(F.d,blockData(b));renderSheet();break}
-    case "pack":{const g=BLOCK_GROUPS[Number(ds.g)];let n=0;for(const b of g[3]){if(list("chores").some(c=>c.title===b[1]))continue;put("chores",uid(),{...blockData(b),start:key(addDays(today(),-dow(today()))),created:Date.now()});n++}toast(n?g[1]+": "+n+" Dienste angelegt":"Ist schon komplett angelegt");break}
+    case "pack":{const g=BLOCK_GROUPS[Number(ds.g)];let n=0;const kids=members().filter(m=>m.kind==="kid").map(m=>m.id);
+      let r=list("routines").find(x=>x.name===g[1]);if(!r){const rid=uid();put("routines",rid,{name:g[1],emoji:g[0],slot:g[3][0][5],rot:kids.length?kids:members().map(m=>m.id),created:Date.now()});r=S.routines.get(rid)}
+      for(const b of g[3]){const ex=list("chores").find(c=>c.title===b[1]);if(ex){if(!ex.routine)put("chores",ex.id,{...ex,routine:r.id});continue}put("chores",uid(),{...blockData(b),routine:r.id,start:key(addDays(today(),-dow(today()))),created:Date.now()});n++}toast(n?g[1]+": "+n+" Dienste angelegt":"Ist schon komplett angelegt");break}
     case "catalog":F={k:"catalog"};renderSheet();break;
     case "fav":{const on=!favs().includes(ds.v);setFav(ds.v,on);toast(on?"★ Als Favorit gemerkt":"Aus Favoriten entfernt");setTimeout(()=>{if(F&&F.k==="catalog")renderSheet()},0);break}
     case "ecat":F.ecat=ds.v;renderSheet();break;
-    case "mv":moveChore(ds.id,Number(ds.v));break;
+    case "mv":moveChore(ds.id,Number(ds.v),null,ds.sl);break;
     case "autosort":resetOrder(ds.v);break;
     case "addslot":{openForm("chore");const kids=members().filter(m=>m.kind==="kid").map(m=>m.id);Object.assign(F.d,{slot:ds.v,mode:"together",rot:kids.length?kids:members().map(m=>m.id),emoji:"⭐"});renderSheet();break}
     case "pref":setPref(ds.v,!prefs()[ds.v]);break;
     case "showdone":UI.showDone=!UI.showDone;render();break;
-    case "mvday":moveChore(ds.id,Number(ds.v),ds.ids.split(","));break;
+    case "mvday":moveChore(ds.id.split("@")[0],Number(ds.v),ds.ids.split(",").map(x=>x.split("@")[0]),ds.sl);break;
     case "sortmode":UI.sortMode=!UI.sortMode;render();break;
+    case "slottog":{let a=[...(F.d.slots||[])];const v=ds.v;if(v==="any")a=["any"];else{a=a.filter(x=>x!=="any");a=a.includes(v)?a.filter(x=>x!==v):[...a,v];if(!a.length)a=["any"]}F.d.slots=a.sort((x,y)=>SLOTS.findIndex(s=>s[0]===x)-SLOTS.findIndex(s=>s[0]===y));F.d.slot=F.d.slots[0];renderSheet();break}
+    case "raddstep":{const i=$("#f__new"),t=String((i&&i.value)||F.d._new||"").trim().slice(0,80);if(!t){toast("Bitte kurz eintragen, was zu tun ist.");if(i)i.focus();break}put("chores",uid(),routineStepData(F.d,t));F.d._new="";renderSheet();const ni=$("#f__new");if(ni)ni.focus();break}
+    case "raddblock":{const b=BLOCKS[Number(ds.i)];put("chores",uid(),routineStepData(F.d,b[1],b[0],b[2].slice()));renderSheet();break}
+    case "rattach":{const c=S.chores.get(ds.id);if(c)put("chores",c.id,{...c,routine:F.id});renderSheet();break}
+    case "rstepdel":{const c=S.chores.get(ds.id);if(c){del("chores",c.id);toast("„"+c.title+"“ entfernt")}renderSheet();break}
+    case "rmv":moveChore(ds.id,Number(ds.v),ds.ids.split(","),F.d.slot);setTimeout(renderSheet,0);break;
     case "showpaused":UI.showPaused=!UI.showPaused;render();break;
     case "allday":UI.allDay=!UI.allDay;try{localStorage.setItem("leeway-allday",UI.allDay?"1":"0")}catch(_){}render();break;
     case "plantog":{const i=Number(ds.v),pl=F.d.plan=F.d.plan||{},arr=pl[i]=(pl[i]||[]).slice();const j=arr.indexOf(ds.m);j>=0?arr.splice(j,1):arr.push(ds.m);pl[i]=arr;renderSheet();break}
@@ -921,7 +968,7 @@ document.addEventListener("click",e=>{
     case "daytog":{const v=Number(ds.v),arr=F.d.days=F.d.days||[];const i=arr.indexOf(v);i>=0?arr.splice(i,1):arr.push(v);renderSheet();break}
     case "days":F.d.days=ds.v==="all"?[0,1,2,3,4,5,6]:ds.v==="wd"?[0,1,2,3,4]:[5,6];renderSheet();break;
     case "askdel":F.confirm=true;renderSheet();break;
-    case "delete":{const col=COLMAP[F.k];if(F.k==="list"){itemsOf(F.id).forEach(i=>del("shopping",i.id));UI.listId="einkauf"}del(col,F.id);toast("Gelöscht");closeSheet();break}
+    case "delete":{const col=COLMAP[F.k];if(F.k==="routine")for(const c of list("chores").filter(c=>c.routine===F.id)){const n={...c};delete n.routine;put("chores",c.id,n)}if(F.k==="list"){itemsOf(F.id).forEach(i=>del("shopping",i.id));UI.listId="einkauf"}del(col,F.id);toast("Gelöscht");closeSheet();break}
     case "save":saveForm();break;
     case "listtab":if(ds.v!==UI.listId)UNL.clear();UI.listId=ds.v;render();break;
     case "listtpl":{const t=LIST_TPL[Number(ds.i)];F.tpl=Number(ds.i);Object.assign(F.d,{emoji:t[0],name:t[1]==="Eigene Liste"?"":t[1],kind:t[2],sugg:t[3].slice()});if(t[4]&&!F.d.pin){F.d.pinWant=true;F.d.pinRemove=false}else if(!t[4]){F.d.pinWant=false}renderSheet();break}
