@@ -54,6 +54,8 @@ main{flex:1;padding-block:4px 120px;padding-left:max(16px,env(safe-area-inset-le
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding-block:8px calc(8px + env(safe-area-inset-bottom,0px));padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
 nav.tabs button{flex:1;max-width:150px;min-height:64px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:13px;color:var(--muted)}
 nav.tabs button .e{font-size:26px;line-height:1}
+nav.tabs button{min-width:0;padding:0 2px}
+@media (max-width:480px){nav.tabs{gap:2px;padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}nav.tabs button{font-size:11px;min-height:58px;letter-spacing:-.01em}nav.tabs button .e{font-size:23px}}
 nav.tabs button[aria-current="page"]{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--ink)}
 .banner{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--warn) 16%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);font-weight:700;font-size:15px}
 h2.sec{font-family:var(--font-display);font-weight:900;font-size:24px;margin:18px 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -188,6 +190,21 @@ h2.sec .sp{flex:1}
 .item.fading{animation:fadeout 1.2s ease forwards}
 @keyframes fadeout{0%,55%{opacity:1}100%{opacity:.25}}
 .donebtn{width:100%;text-align:left}
+.wallets{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.wallet{display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:var(--surface);border:2px solid var(--line);text-align:left;box-shadow:var(--shadow)}
+.wallet.on{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,var(--surface))}
+.wallet .t{flex:1;min-width:0}.wallet .t b{display:block;font-size:18px}.wallet .bal{display:block;font-size:24px;font-weight:900}
+.wallet small{display:block;font-weight:700;color:var(--muted);font-size:13px;overflow-wrap:break-word}.wallet .bar{display:block;margin-top:5px}
+.shopfor{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-weight:700;font-size:16px}
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.shopcard{--pc:var(--gold,#C8A66D);position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px 10px;border-radius:18px;background:var(--surface);border:2px solid var(--line);text-align:center;box-shadow:var(--shadow)}
+.shopcard.can{border-color:color-mix(in srgb,var(--gold,#C8A66D) 70%,transparent)}.shopcard.goal{outline:3px solid var(--gold,#C8A66D);outline-offset:-3px}
+.shopcard .x{font-size:44px;line-height:1}.shopcard b{font-size:16px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+.shopcard .price{font-weight:900;font-size:18px;color:var(--gold,#C8A66D)}.shopcard .bar{width:100%;margin:0}
+.shopcard .row{display:flex;gap:4px;align-items:center;width:100%;justify-content:center}.shopcard .row .btn{flex:1;white-space:nowrap;padding:0 8px;font-size:14px;min-width:0}
+.shopcard .btn:disabled{opacity:.7}
+.goalbtn{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;font-size:18px;opacity:.35;filter:grayscale(1)}
+.goalbtn.on{opacity:1;filter:none;background:color-mix(in srgb,var(--gold,#C8A66D) 30%,transparent)}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .rcard{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);text-align:left;min-height:84px}
 .rcard .x{font-size:34px;flex:0 0 auto}.rcard .t{flex:1;min-width:0}.rcard .t b{display:block;font-size:18px}
@@ -346,8 +363,8 @@ const EMOJI_CATS=[
 const EMOJI_THINGS=[...new Set(EMOJI_CATS.flatMap(c=>c[3]))];
 
 /* ---------- Datenspeicher (geteilt über db, sonst lokal) ---------- */
-const COLS=["members","chores","tasks","shopping","rides","events","occ","lists","stats","routines"];
-const COLMAP={routine:"routines",chore:"chores",task:"tasks",ride:"rides",event:"events",member:"members",list:"lists"};
+const COLS=["members","chores","tasks","shopping","rides","events","occ","lists","stats","routines","rewards","redeem"];
+const COLMAP={reward:"rewards",wish:"rewards",routine:"routines",chore:"chores",task:"tasks",ride:"rides",event:"events",member:"members",list:"lists"};
 const S={}; COLS.forEach(c=>S[c]=new Map());
 let mode="loading", loadErr="", live=null;
 const LKEY="leeway-familienboard-v1";
@@ -424,7 +441,7 @@ function weekStars(mid){
 }
 
 /* ---------- Zustand der Oberfläche ---------- */
-const TABS=[["heute","☀️","Heute"],["einkauf","📝","Listen"],["dienste","🔁","Dienste"],["fahrten","🚗","Fahrten"],["kalender","📅","Kalender"],["familie","👪","Familie"]];
+const TABS=[["heute","☀️","Heute"],["einkauf","📝","Listen"],["dienste","🔁","Dienste"],["laden","⭐","Sterne"],["fahrten","🚗","Fahrten"],["kalender","📅","Kalender"],["familie","👪","Familie"]];
 const UI={tab:"heute",dayOff:0,calMonth:null,calSel:null,shopDept:"oft",listId:"einkauf",shopMode:false,allDay:false};
 try{UI.allDay=localStorage.getItem("leeway-allday")==="1"}catch(e){}
 try{const m=localStorage.getItem("leeway-shopmode");UI.shopMode=m?m==="1":innerWidth<700}catch(e){UI.shopMode=innerWidth<700}
@@ -478,7 +495,7 @@ function viewHeute(){
     for(const c of list("chores")) if(choreDue(c,d)){const o=occ(c.id,d),ss=choreSlots(c);for(const sl of ss){const s1=ss.length>1?sl:null;if(!choreAssignees(c,d,false,s1).includes(m.id))continue;const base=choreBase(c,d,s1);const swapped=o&&((o.who===m.id&&!base.includes(m.id))||(o.swap&&Object.values(o.swap).includes(m.id)&&!base.includes(m.id)));const ref=s1?c.id+"@"+sl:c.id;its.push({t:"c",id:ref,emoji:c.emoji,title:c.title,slot:sl,rank:sortKey(c,sl),created:c.created||0,done:!!choreDoneBy(S.occ.get(ref+"_"+dk))[m.id],sub:swapped?"übernommen":""})}}
     for(const x of list("tasks")) if(x.who===m.id&&(x.date===dk||(isToday&&x.date<dk&&!x.done)))its.push({t:"t",id:x.id,emoji:x.emoji||"📝",title:x.title,slot:x.date<dk?"any":(x.slot||"any"),rank:x.date<dk?0:autoRank(x.title,x.slot||"any")+.5,created:x.created||0,done:!!x.done,sub:x.date<dk?"seit "+shortDate(parse(x.date)):""});
     const done=its.filter(i=>i.done).length, pct=its.length?Math.round(done/its.length*100):0;
-    h+=`<section class="col" style="--pc:${esc(m.color)}"><div class="colhead">${avatar(m)}<div style="min-width:0;flex:1"><div class="nm">${esc(m.name)}</div><div class="meta">${its.length?done+" von "+its.length+" erledigt":"Heute frei"}</div><div class="bar"><i style="width:${pct}%"></i></div></div><div class="stars" title="Sterne diese Woche">⭐ ${weekStars(m.id)}</div></div><div class="items">`;
+    h+=`<section class="col" style="--pc:${esc(m.color)}"><div class="colhead">${avatar(m)}<div style="min-width:0;flex:1"><div class="nm">${esc(m.name)}</div><div class="meta">${its.length?done+" von "+its.length+" erledigt":"Heute frei"}</div><div class="bar"><i style="width:${pct}%"></i></div></div><div class="stars" title="Sterne auf dem Konto">⭐ ${balance(m.id)}</div></div><div class="items">`;
     if(its.length&&done===its.length)h+=`<div class="allgood">Alles geschafft! 🎉</div>`;
     let shown=0; const hide=!!prefs().hideDone&&!UI.showDone&&!UI.sortMode;
     for(const sl of [...SLOT_ORDER,"any"]){
@@ -730,6 +747,51 @@ function viewFamilie(){
   return h;
 }
 
+
+/* ---------- Sterne: Konto, Laden, Sparziele ---------- */
+// Konto je Person in stats/w_<id>: {earned, spent, goal}. Sterne werden nie zur Strafe abgezogen, nur beim Einlösen.
+const wallet=mid=>S.stats.get("w_"+mid)||null;
+function starsEarnedAll(mid){let n=0;for(const o of S.occ.values())if(choreDoneBy(o)[mid])n++;for(const x of S.tasks.values())if(x.done&&x.who===mid)n++;return n}
+function walletOf(mid){return wallet(mid)||{earned:starsEarnedAll(mid),spent:0,goal:""}}
+const balance=mid=>{const w=walletOf(mid);return Math.max(0,(w.earned||0)-(w.spent||0))};
+function addStars(mid,dE,dS){if(!mid)return;const w=wallet(mid)||{earned:Math.max(0,starsEarnedAll(mid)-(dE||0)),spent:0,goal:""};put("stats","w_"+mid,{...w,earned:Math.max(0,(w.earned||0)+(dE||0)),spent:Math.max(0,(w.spent||0)+(dS||0))})}
+let walletInit=false;
+function initWallets(){if(walletInit)return;walletInit=true;for(const m of members())if(!wallet(m.id))put("stats","w_"+m.id,{earned:starsEarnedAll(m.id),spent:0,goal:""})}
+function weekPotential(mid){const t=today();let n=0;for(let i=0;i<7;i++){const d=addDays(t,i);for(const c of list("chores"))if(choreDue(c,d)){const ss=choreSlots(c);for(const sl of ss)if(choreAssignees(c,d,true,ss.length>1?sl:null).includes(mid))n++}}return n}
+function dailyRef(){const ks=members().filter(m=>m.kind==="kid"),arr=(ks.length?ks:members()).map(m=>weekPotential(m.id)/7);const v=arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;return v>0?v:5}
+const priceFor=days=>Math.max(5,Math.round(days*dailyRef()/5)*5);
+const dayLabel=x=>x<1?"ein halber Tag":x===1?"1 Tag":x<7?x+" Tage":x===7?"1 Woche":x===14?"2 Wochen":Math.round(x/7)+" Wochen";
+// [Bild, Titel, Tage voller Einsatz]
+const REWARD_TPL=[["📺","30 Min. Medienzeit",0.5],["🎲","Spieleabend: Spiel aussuchen",1],["🌙","30 Min. länger aufbleiben",1],["🍕","Lieblingsessen aussuchen",2],["🍦","Eis essen gehen",3],["🎬","Filmabend mit Popcorn",4],["🧸","Kleines Spielzeug",7],["🏊","Schwimmbad-Tag",8],["🎢","Ausflug nach Wahl",14],["🛏️","Übernachtungsparty",14]];
+const REWARD_EMOJI=["🎁","📺","🎮","🎲","🧩","🌙","🍕","🍔","🍝","🥞","🍦","🍫","🍿","🎬","📚","🧸","⚽","🚲","🛝","🏊","🎢","🐴","🎨","🎵","🛏️","⛺","🏕️","🎡","🦁","💶","👟","🎉"];
+const kidOpts=()=>{const ks=members().filter(m=>m.kind==="kid");return (ks.length?ks:members()).map(m=>[m.id,m.emoji+" "+m.name,m.color])};
+function viewLaden(){
+  const ms=members(); if(!ms.length)return onboarding();
+  const kids=ms.filter(m=>m.kind==="kid"), order=[...kids,...ms.filter(m=>m.kind!=="kid")];
+  if(!UI.shopper||!member(UI.shopper))UI.shopper=(kids[0]||ms[0]).id;
+  const rw=list("rewards").filter(r=>r.state!=="wish").sort((a,b)=>(a.price||0)-(b.price||0)||String(a.title).localeCompare(b.title));
+  const wishes=list("rewards").filter(r=>r.state==="wish").sort((a,b)=>(a.created||0)-(b.created||0));
+  const open=list("redeem").filter(x=>x.state!=="done").sort((a,b)=>(a.at||0)-(b.at||0));
+  let h=`<h2 class="sec">⭐ Sterne-Konten</h2><p class="muted" style="margin:-4px 0 10px;font-weight:700">Für jede erledigte Aufgabe gibt es einen Stern. Antippen, wer einkaufen möchte.</p><div class="wallets">`;
+  h+=order.map(m=>{const b=balance(m.id),w=walletOf(m.id),g=w.goal&&S.rewards.get(w.goal);const pct=g?Math.min(100,Math.round(b/Math.max(1,g.price)*100)):0;
+    return `<button class="wallet ${UI.shopper===m.id?"on":""}" style="--pc:${esc(m.color)}" data-act="shopper" data-v="${esc(m.id)}">${avatar(m)}<span class="t"><b>${esc(m.name)}</b><span class="bal">⭐ ${b}</span>${g?`<small>🎯 ${esc(g.emoji)} ${esc(g.title)}: ${Math.min(b,g.price)} von ${g.price}${b>=g.price?" · geschafft! 🎉":""}</small><span class="bar"><i style="width:${pct}%"></i></span>`:`<small>${m.kind==="kid"?"Noch kein Sparziel":"Erwachsen"}</small>`}</span></button>`}).join("")+`</div>`;
+  const me=member(UI.shopper), bal=balance(me.id), goal=walletOf(me.id).goal;
+  h+=`<h2 class="sec">🏪 Sterne-Laden<span class="sp"></span><button class="btn soft small" data-act="new" data-k="wish">💭 Wunsch einreichen</button><button class="btn small" data-act="new" data-k="reward">＋ Belohnung</button></h2>`;
+  h+=`<div class="shopfor" style="--pc:${esc(me.color)}">${avatar(me,true)}<span>Es kauft ein: <b>${esc(me.name)}</b> · ⭐ ${bal}</span><span class="sp"></span><span class="muted">🎯 = Sparziel</span></div>`;
+  if(!rw.length)h+=`<div class="empty">Noch keine Belohnungen im Laden.<div style="margin-top:12px"><button class="btn" data-act="rewardtpl">⭐ Vorschläge übernehmen</button></div><p class="muted" style="margin:10px 0 0;font-weight:700">Die Preise richten sich danach, wie viele Aufgaben eure Kinder gerade haben. Ihr könnt alles anpassen.</p></div>`;
+  else h+=`<div class="shopgrid">`+rw.map(r=>{const can=bal>=r.price,isG=goal===r.id,pct=Math.min(100,Math.round(bal/Math.max(1,r.price)*100));
+    return `<div class="shopcard ${can?"can":""} ${isG?"goal":""}"><button class="goalbtn ${isG?"on":""}" data-act="setgoal" data-id="${esc(r.id)}" aria-label="${isG?"Sparziel entfernen":"Als Sparziel wählen"}">🎯</button><span class="x">${esc(r.emoji||"🎁")}</span><b>${esc(r.title)}</b><span class="price">⭐ ${r.price}</span><span class="bar"><i style="width:${pct}%"></i></span><div class="row"><button class="btn small ${can?"":"soft"}" data-act="redeemask" data-id="${esc(r.id)}" ${can?"":"disabled"}>${can?"Einlösen":"Noch "+(r.price-bal)+" ⭐"}</button><button class="more" data-act="edit" data-k="reward" data-id="${esc(r.id)}" aria-label="Bearbeiten">✎</button></div></div>`}).join("")+`</div>`;
+  h+=`<h2 class="sec">👨‍👩‍👧 Für die Eltern</h2>`;
+  h+=`<div class="dept"><h3>🎁 Eingelöst, noch zu erfüllen · ${open.length}</h3>${open.length?`<div class="dlist">${open.map(x=>{const m=member(x.mid);return `<div class="crw"><div class="crow"><span class="x">${esc(x.emoji||"🎁")}</span><span class="t"><b>${esc(x.title)}</b><small>${m?esc(m.name):"?"} · ⭐ ${x.price} · ${esc(shortDate(new Date(x.at)))}</small></span><span class="who">${avatar(m,true)}</span></div><span class="mv" style="flex-direction:row;gap:6px"><button class="btn small" data-act="redeemdone" data-id="${esc(x.id)}" style="width:auto;height:auto">✓ Erfüllt</button><button class="btn soft small" data-act="redeemundo" data-id="${esc(x.id)}" style="width:auto;height:auto" title="Sterne zurückgeben">↩︎</button></span></div>`}).join("")}</div>`:`<div class="muted" style="font-weight:700">Nichts offen.</div>`}</div>`;
+  h+=`<div class="dept" style="margin-top:14px"><h3>💭 Wünsche der Kinder · ${wishes.length}</h3>${wishes.length?`<div class="dlist">${wishes.map(r=>{const m=member(r.by);return `<div class="crw"><div class="crow"><span class="x">${esc(r.emoji||"🎁")}</span><span class="t"><b>${esc(r.title)}</b><small>Wunsch von ${m?esc(m.name):"?"}</small></span><span class="who">${avatar(m,true)}</span></div><span class="mv" style="flex-direction:row;gap:6px"><button class="btn small" data-act="edit" data-k="reward" data-id="${esc(r.id)}" style="width:auto;height:auto">⭐ Preis & freigeben</button><button class="btn soft small" data-act="wishdel" data-id="${esc(r.id)}" style="width:auto;height:auto" aria-label="Wunsch ablehnen">✕</button></span></div>`}).join("")}</div>`:`<div class="muted" style="font-weight:700">Keine neuen Wünsche.</div>`}</div>`;
+  h+=`<p class="muted" style="font-weight:700;margin-top:12px">Zur Orientierung: Ein Kind schafft bei euch zurzeit etwa ${Math.round(dailyRef())} ⭐ am Tag, also rund ${Math.round(dailyRef()*7)} ⭐ pro Woche.</p>`;
+  return h;
+}
+function renderRedeem(){
+  const r=S.rewards.get(F.id), m=member(F.m); if(!r||!m)return closeSheet(); const b=balance(m.id);
+  $("#sheetRoot").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" style="max-width:460px;text-align:center"><div style="font-size:64px;line-height:1.1">${esc(r.emoji||"🎁")}</div><h2 style="justify-content:center">${esc(r.title)}</h2><p style="font-size:19px;font-weight:800;margin:4px 0">Für ⭐ ${r.price} einlösen?</p><p class="muted" style="font-weight:700">${esc(m.name)} hat danach noch ⭐ ${b-r.price}. Mama oder Papa sehen die Einlösung und machen sie wahr.</p><div class="actions"><button class="btn soft" data-act="close">Abbrechen</button><span class="sp"></span><button class="btn" data-act="redeem">⭐ Einlösen</button></div></div></div>`;
+}
+
 /* ---------- Rendern ---------- */
 let rq=0;
 function scheduleRender(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})}
@@ -740,9 +802,9 @@ function render(){
   if(mode==="loading"){$("#view").innerHTML=`<div class="empty">Familienboard wird geladen …</div>`;return}
   if(mode==="login"){if(!$("#loginForm"))$("#view").innerHTML=viewLogin();return}
   if(mode==="offline"){$("#view").innerHTML=`<div class="card lockcard"><div class="big">📡</div><h2 class="sec" style="justify-content:center">Keine Verbindung</h2><p class="muted" style="font-weight:700">${esc(loadErr)} Neuer Versuch läuft automatisch …</p><button class="btn" data-act="retry">Jetzt neu versuchen</button></div>`;return}
-  migrateRoutines();
+  migrateRoutines();initWallets();
   const ae=document.activeElement, aid=ae&&ae.id, av=ae&&ae.value, sel=ae&&ae.selectionStart;
-  const views={heute:viewHeute,einkauf:viewListen,dienste:viewDienste,fahrten:viewFahrten,kalender:viewKalender,familie:viewFamilie};
+  const views={heute:viewHeute,einkauf:viewListen,dienste:viewDienste,fahrten:viewFahrten,kalender:viewKalender,familie:viewFamilie,laden:viewLaden};
   let h=""; if(mode==="local")h+=`<div class="banner">Vorschau-Modus: Daten bleiben nur auf diesem Gerät${loadErr?" ("+esc(loadErr)+")":""}. Die Live-Verbindung ist noch nicht eingerichtet (siehe Anleitung im Repo).</div>`;
   const v=$("#view"), keep=[];for(let el=v.parentElement;el;el=el.parentElement)if(el.scrollTop>0)keep.push([el,el.scrollTop]);
   const se=document.scrollingElement||document.documentElement, wy=window.scrollY, sameTab=UI._lastTab===UI.tab;UI._lastTab=UI.tab;
@@ -757,6 +819,8 @@ let F=null;
 const memberOpts=()=>members().map(m=>[m.id,m.emoji+" "+m.name,m.color]);
 const SPECS={
   chore:{title:"Dienst",nw:"Neuer Dienst",fields:[["title","text","Was ist zu tun?"],["emoji","emojicat","Bild"],["slots","slots","Wann am Tag? Mehrfach antippen geht auch"],["mode","chips","Wer macht es?",()=>Object.entries(MODES)],["rot","chips","Wer wechselt sich ab? (Reihenfolge = Tippen)",memberOpts,{multi:true,ordered:true,show:d=>(d.mode||"rotate")==="rotate"}],["rot","chips","Wer macht es? (alle Ausgewählten)",memberOpts,{multi:true,show:d=>d.mode==="together"}],["days","days","An welchen Tagen?",null,{show:d=>d.mode!=="plan"}],["rhythm","chips","Wie oft wird gewechselt?",()=>Object.entries(RHYTHM),{show:d=>(d.mode||"rotate")==="rotate"}],["plan","plan","Wer macht es an welchem Tag?",null,{show:d=>d.mode==="plan"}],["_prev","preview","So sieht die Woche aus"],["state","chips","Anzeigen",()=>[["aktiv","✅ Aktiv"],["pause","⏸️ Pausiert (ausgeblendet)"]]]]},
+  reward:{title:"Belohnung",nw:"Neue Belohnung",fields:[["title","text","Was gibt es?"],["emoji","emoji","Bild",REWARD_EMOJI],["price","price","Wie viele Sterne?"]]},
+  wish:{title:"Wunsch",nw:"Wunsch einreichen",fields:[["by","chips","Wer wünscht sich das?",kidOpts],["title","text","Was wünschst du dir?"],["emoji","emoji","Bild",REWARD_EMOJI]]},
   routine:{title:"Routine",nw:"Neue Routine",fields:[["name","text","Name der Routine"],["emoji","emojicat","Bild"],["slot","slot","Wann am Tag?"],["rot","chips","Für wen?",memberOpts,{multi:true}],["_steps","steps","Schritte (in dieser Reihenfolge)"]]},
   task:{title:"Aufgabe",nw:"Neue Aufgabe",fields:[["title","text","Was ist zu tun?"],["emoji","emojicat","Bild"],["who","chips","Für wen?",memberOpts],["date","date","Wann?"],["slot","slot","Tageszeit"]]},
   ride:{title:"Fahrt",nw:"Neue Fahrt",fields:[["title","text","Wohin / was?"],["emoji","emoji","Bild",["🚗","⚽","🏊","🎵","🎨","🏫","🩺","🎂","🛝","🐴","🥋","🩰"]],["date","date","Datum"],["time","time","Beginn"],["end","time","Ende / Abholung (optional)"],["_dur","dur","Oder Dauer antippen"],["repeat","chips","Wie oft?",()=>[["none","Einmal"],["weekly","Jede Woche"]]],["kids","chips","Wer wird gefahren?",memberOpts,{multi:true}],["driver","chips","Wer fährt?",()=>[["","Noch offen"],...adults().map(m=>[m.id,m.emoji+" "+m.name,m.color])]],["place","text","Ort (optional)"]]},
@@ -767,6 +831,8 @@ const SPECS={
 function defaults(k,ds){
   const t=key(today());
   if(k==="chore")return{title:"",emoji:"🍽️",rot:members().map(m=>m.id),days:[0,1,2,3,4,5,6],rhythm:"each",slot:"any",mode:"rotate",plan:{},state:"aktiv",start:key(addDays(today(),-dow(today())))};
+  if(k==="reward")return{title:"",emoji:"🎁",price:priceFor(2),state:"active"};
+  if(k==="wish")return{title:"",emoji:"🎁",by:UI.shopper||(kidOpts()[0]||[])[0]||"",state:"wish",price:0};
   if(k==="routine"){const kids=members().filter(m=>m.kind==="kid").map(m=>m.id);return{name:"",emoji:"🌅",slot:"morgen",rot:kids.length?kids:members().map(m=>m.id)}}
   if(k==="task")return{title:"",emoji:"📝",slot:"any",who:ds.who||(members()[0]||{}).id||"",date:ds.date||t,done:false};
   if(k==="ride")return{title:"",emoji:"⚽",date:ds.date||t,time:"16:00",end:"17:30",repeat:"weekly",kids:members().filter(m=>m.kind==="kid").map(m=>m.id),driver:"",place:""};
@@ -784,6 +850,7 @@ function closeSheet(){F=null;$("#sheetRoot").innerHTML="";if(UI.backTo){const r=
 function renderSheet(first){
   if(!F)return;
   if(F.k==="itemmenu")return renderItemMenu();
+  if(F.k==="redeemask")return renderRedeem();
   if(F.k==="catalog"){const sc=$("#sheetRoot .sheet"),top=sc?sc.scrollTop:0;renderCatalog();const ns=$("#sheetRoot .sheet");if(ns)ns.scrollTop=top;return}
   if(F.k==="unlock"){const l=allLists().find(x=>x.id===F.id);if(!l)return closeSheet();$("#sheetRoot").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" style="max-width:420px"><h2>🔒 ${esc(l.name)}<span class="sp"></span><button class="more" data-act="close" aria-label="Schließen">✕</button></h2><div class="pinshow">${[0,1,2,3].map(i=>`<i class="${i<F.pin.length?"on":""}"></i>`).join("")}</div><div class="pinpad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="pinkey" data-v="${n}">${n}</button>`).join("")}<span></span><button data-act="pinkey" data-v="0">0</button><button data-act="pinkey" data-v="back" aria-label="Löschen">⌫</button></div></div></div>`;return}
   if(F.k==="shopmenu"){const i=S.shopping.get(F.id);if(!i)return closeSheet();const cd=i.dept||classify(i.text).dept;$("#sheetRoot").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true"><h2>${esc(i.text)}<span class="sp"></span><button class="more" data-act="close" aria-label="Schließen">✕</button></h2><div class="fld"><div class="lb">In welche Abteilung?</div><div class="chips">${DEPTS.map(d=>`<button class="chip ${cd===d[0]?"on":""}" data-act="setdept" data-v="${d[0]}">${d[1]} ${esc(d[2])}</button>`).join("")}</div></div></div></div>`;return}
@@ -804,6 +871,7 @@ function renderSheet(first){
     else if(type==="tpl"){if(F.id){h+=`</div>`;continue}h+=`<div class="lb">${label}</div><div class="chips">${LIST_TPL.map((t,i)=>`<button class="chip ${F.tpl===i?"on":""}" data-act="listtpl" data-i="${i}">${t[0]} ${esc(t[1])}</button>`).join("")}</div>`}
     else if(type==="pin"){const has=!!d.pin&&!d.pinRemove;h+=`<div class="lb">${label}</div><div class="chips" style="margin-bottom:8px"><button class="chip ${has||d.pinWant||d.pinNew?"":"on"}" data-act="pinoff">Ohne PIN</button><button class="chip ${has||d.pinNew||d.pinWant?"on":""}" data-act="pinon">🔒 Mit PIN</button></div>${(d.pinWant||(has&&d.pinChange))?`<input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="f_pinNew" data-f="pinNew" value="${esc(d.pinNew||"")}" placeholder="4 Ziffern" autocomplete="off">`:""}${has&&!d.pinChange?`<p class="muted" style="font-weight:700;margin:6px 0 0">PIN ist gesetzt. <button class="chip" data-act="pinchange" style="min-height:40px">PIN ändern</button></p>`:""}<p class="muted" style="font-weight:700;margin:6px 0 0">Schützt vor neugierigen Kinderaugen. Ist kein Tresor: Erwachsene mit Zugang zum Board könnten die Daten technisch trotzdem auslesen.</p>`}
     else if(type==="slot")h+=`<div class="lb">${label}</div><div class="chips">${SLOTS.map(x=>`<button class="chip ${(d[fk]||"any")===x[0]?"on":""}" data-act="fset" data-f="${fk}" data-v="${x[0]}">${x[1]} ${esc(x[2])}</button>`).join("")}</div>`;
+    else if(type==="price"){const sug=[0.5,1,2,4,7,14];h+=`<label for="f_${fk}">${label}</label><input type="number" inputmode="numeric" min="1" id="f_${fk}" data-f="${fk}" value="${esc(d[fk]||"")}" style="max-width:160px"><div class="chips" style="margin-top:8px">${sug.map(x=>{const v=priceFor(x);return `<button class="chip ${Number(d[fk])===v?"on":""}" data-act="fset" data-f="${fk}" data-v="${v}">⭐ ${v} <small style="opacity:.75;margin-left:4px">≈ ${dayLabel(x)}</small></button>`}).join("")}</div><p class="muted" style="font-weight:700;margin:6px 0 0">„≈ 1 Tag“ heißt: so viele Sterne, wie ein Kind an einem Tag mit allen Aufgaben sammelt (zurzeit etwa ${Math.round(dailyRef())}).</p>`}
     else if(type==="slots")h+=`<div class="lb">${label}</div><div class="chips">${SLOTS.map(x=>`<button class="chip ${(d.slots||[]).includes(x[0])?"on":""}" data-act="slottog" data-v="${x[0]}">${x[1]} ${esc(x[2])}</button>`).join("")}</div>${(d.slots||[]).length>1?`<p class="muted" style="font-weight:700;margin:6px 0 0">Erscheint ${d.slots.length}× am Tag und wird jedes Mal einzeln abgehakt.</p>`:""}`;
     else if(type==="steps")h+=`<div class="lb">${label}</div>`+routineSteps(d);
     else if(type==="plan"){const pl=d.plan||{};h+=`<div class="lb">${label}</div><div class="plangrid" style="--n:${members().length}"><span></span>${DOW.map(x=>`<span class="pd">${x}</span>`).join("")}<span></span>${members().map(m=>`<span class="pm">${esc(m.emoji)} ${esc(m.name)}</span>${DOW.map((x,i)=>{const on=(pl[i]||[]).includes(m.id);return `<button class="pc ${on?"on":""}" style="--pc:${esc(m.color)}" data-act="plantog" data-m="${esc(m.id)}" data-v="${i}" aria-label="${esc(m.name)} am ${DOWL[i]}">${on?esc(m.emoji):""}</button>`}).join("")}<button class="pr" data-act="planrow" data-m="${esc(m.id)}">alle</button>`).join("")}</div><p class="muted" style="font-weight:700;margin:6px 0 0">Tippe die Tage an, an denen die Person dran ist. Mehrere Personen am selben Tag sind möglich.</p>`}
@@ -873,6 +941,8 @@ function saveForm(){
     delete d.pinNew;delete d.pinWant;delete d.pinChange;delete d.pinRemove;
     UI.listId=id;UNL.add(id);
   }
+  if(F.k==="reward"){d.price=Math.round(Number(d.price)||0);if(d.price<1){toast("Bitte einen Preis in Sternen eingeben.");return}d.state="active"}
+  if(F.k==="wish"){if(!d.by){toast("Bitte auswählen, wer sich das wünscht.");return}d.state="wish";d.price=0}
   if(F.k==="routine"){
     if(!(d.rot||[]).length){toast("Bitte mindestens eine Person wählen.");return}
     delete d._new; const old=S.routines.get(id), isNew=!F.id;
@@ -936,8 +1006,8 @@ document.addEventListener("click",e=>{
     case "toggle":{
       try{document.activeElement&&document.activeElement.blur()}catch(_){}
       JUST[ds.t+ds.id+ds.m]=Date.now();if(prefs().hideDone)setTimeout(scheduleRender,1300);
-      if(ds.t==="c"){const k=ds.id+"_"+ds.date,o=S.occ.get(k)||{ref:ds.id,date:ds.date},c=S.chores.get(ds.id.split("@")[0]);if(!c)break;const db={...choreDoneBy(o)};const now=!db[ds.m];if(now)db[ds.m]=true;else delete db[ds.m];const sl1=ds.id.includes("@")?ds.id.split("@")[1]:null;const as=choreAssignees(c,parse(ds.date),false,sl1);put("occ",k,{...o,ref:ds.id,date:ds.date,doneBy:db,done:as.length>0&&as.every(x=>db[x]),by:""});if(now){burst(e.clientX,e.clientY,"⭐");pruneOcc()}}
-      else{const x=S.tasks.get(ds.id);if(!x)break;const done=!x.done;put("tasks",x.id,{...x,done,doneOn:done?key(today()):""});if(done)burst(e.clientX,e.clientY,"⭐")}
+      if(ds.t==="c"){const k=ds.id+"_"+ds.date,o=S.occ.get(k)||{ref:ds.id,date:ds.date},c=S.chores.get(ds.id.split("@")[0]);if(!c)break;const db={...choreDoneBy(o)};const now=!db[ds.m];if(now)db[ds.m]=true;else delete db[ds.m];const sl1=ds.id.includes("@")?ds.id.split("@")[1]:null;const as=choreAssignees(c,parse(ds.date),false,sl1);put("occ",k,{...o,ref:ds.id,date:ds.date,doneBy:db,done:as.length>0&&as.every(x=>db[x]),by:""});addStars(ds.m,now?1:-1);if(now){burst(e.clientX,e.clientY,"⭐");pruneOcc()}}
+      else{const x=S.tasks.get(ds.id);if(!x)break;const done=!x.done;put("tasks",x.id,{...x,done,doneOn:done?key(today()):""});addStars(x.who,done?1:-1);if(done)burst(e.clientX,e.clientY,"⭐")}
       break}
     case "itemmenu":F={k:"itemmenu",t:ds.t,id:ds.t==="c"?ds.id.split("@")[0]:ds.id,date:ds.date,m:ds.m};renderSheet();break;
     case "override":{const k=F.id+"_"+F.date,o=S.occ.get(k)||{ref:F.id,date:F.date,done:false},c=S.chores.get(F.id);if(!c)break;
@@ -969,6 +1039,17 @@ document.addEventListener("click",e=>{
     case "rattach":{const c=S.chores.get(ds.id);if(c)put("chores",c.id,{...c,routine:F.id});renderSheet();break}
     case "rstepdel":{const c=S.chores.get(ds.id);if(c){del("chores",c.id);toast("„"+c.title+"“ entfernt")}renderSheet();break}
     case "rmv":moveChore(ds.id,Number(ds.v),ds.ids.split(","),F.d.slot);setTimeout(renderSheet,0);break;
+    case "shopper":UI.shopper=ds.v;render();break;
+    case "redeemask":F={k:"redeemask",id:ds.id,m:UI.shopper};renderSheet();break;
+    case "redeem":{const r=S.rewards.get(F.id),m=member(F.m);if(!r||!m)break;if(balance(m.id)<r.price){toast("Dafür reichen die Sterne noch nicht.");break}
+      put("redeem",uid(),{reward:r.id,title:r.title,emoji:r.emoji||"🎁",price:r.price,mid:m.id,at:Date.now(),state:"open"});addStars(m.id,0,r.price);
+      const w=walletOf(m.id);if(w.goal===r.id)put("stats","w_"+m.id,{...walletOf(m.id),goal:""});
+      burst(innerWidth/2,innerHeight/2,"🎉");toast("Eingelöst! Mama oder Papa sind informiert.");closeSheet();break}
+    case "redeemdone":{const x=S.redeem.get(ds.id);if(x)put("redeem",x.id,{...x,state:"done",doneAt:Date.now()});toast("Erfüllt ✓");break}
+    case "redeemundo":{const x=S.redeem.get(ds.id);if(x){addStars(x.mid,0,-x.price);del("redeem",x.id);toast("Sterne zurückgegeben")}break}
+    case "setgoal":{const w=walletOf(UI.shopper),on=w.goal===ds.id;put("stats","w_"+UI.shopper,{...w,goal:on?"":ds.id});toast(on?"Sparziel entfernt":"Neues Sparziel gewählt 🎯");break}
+    case "rewardtpl":{for(const t of REWARD_TPL)put("rewards",uid(),{title:t[1],emoji:t[0],price:priceFor(t[2]),state:"active",created:Date.now()});toast("Vorschläge im Laden");break}
+    case "wishdel":{const r=S.rewards.get(ds.id);if(r){del("rewards",r.id);toast("Wunsch entfernt")}break}
     case "showpaused":UI.showPaused=!UI.showPaused;render();break;
     case "allday":UI.allDay=!UI.allDay;try{localStorage.setItem("leeway-allday",UI.allDay?"1":"0")}catch(_){}render();break;
     case "plantog":{const i=Number(ds.v),pl=F.d.plan=F.d.plan||{},arr=pl[i]=(pl[i]||[]).slice();const j=arr.indexOf(ds.m);j>=0?arr.splice(j,1):arr.push(ds.m);pl[i]=arr;renderSheet();break}
