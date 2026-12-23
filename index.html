@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="icon-512.png">
 <style>html{box-sizing:border-box}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}.login input{width:100%;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--surface2);padding:0 14px;font-size:19px;font-weight:700;margin:6px 0 14px}.syncdot{width:12px;height:12px;border-radius:50%;background:var(--muted);display:inline-block;flex:0 0 auto}.syncdot.on{background:var(--ok)}.syncdot.off{background:var(--warn)}</style>
 <title>LEEWAY Studio Familienboard</title>
+<meta name="claude:search" content="Familienboard für ein Familientablet: Tagesaufgaben pro Person zum Abhaken, Routinen und Dienste, Einkaufs- und eigene Listen, Essensplan, Termine mit Countdown, Kalender und Wochenrückblick. Optional Fahrdienste sowie Sterne-Laden mit Sparzielen und Familienziel. Ruhiges waldgrünes Design mit goldenen Akzenten, große Tipp-Flächen für Kinder.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Layout: Tablet-Startbildschirm. Kopfzeile mit Datum, Inhalt, große Tab-Leiste unten. Eine Farbe pro Person trägt durch alle Ansichten. */
@@ -190,6 +191,23 @@ h2.sec .sp{flex:1}
 .item.fading{animation:fadeout 1.2s ease forwards}
 @keyframes fadeout{0%,55%{opacity:1}100%{opacity:.25}}
 .donebtn{width:100%;text-align:left}
+.fld textarea{width:100%;min-height:130px;border-radius:14px;border:2px solid var(--line);background:var(--surface2);color:var(--ink);padding:10px 14px;font:inherit;font-size:18px;font-weight:700;resize:vertical}
+.fld input[type=number]{min-height:var(--tap);border-radius:14px;border:2px solid var(--line);background:var(--surface2);padding:0 14px;font-size:19px;font-weight:700}
+.chips.dishes{max-height:190px;overflow:auto}
+.meals .crow{min-height:64px}.meals .day{flex:0 0 44px;text-align:center;line-height:1.1}.meals .day b{display:block;font-size:17px}.meals .day small{color:var(--muted);font-weight:700;font-size:12px}
+.meals .istoday{background:color-mix(in srgb,var(--gold,#C8A66D) 14%,transparent)}.meals .more{align-self:center;margin-right:6px}
+.mealline,.holnote{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-size:17px;margin:6px 0 8px}
+.mealline .x{font-size:28px}.holnote{background:color-mix(in srgb,#4FB6C9 16%,var(--surface));border-color:color-mix(in srgb,#4FB6C9 45%,transparent);font-size:15px}
+.cdowns{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
+.cd{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:16px;background:color-mix(in srgb,var(--gold,#C8A66D) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--gold,#C8A66D) 45%,transparent);text-align:left;flex:1 1 200px;min-width:0}
+.cd .x{font-size:28px}.cd b{display:block;font-size:17px}.cd small{display:block;color:var(--muted);font-weight:700;font-size:13px;overflow-wrap:break-word}
+.famgoal{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--surface);border:2px solid color-mix(in srgb,var(--gold,#C8A66D) 50%,transparent);margin:6px 0 10px;--pc:var(--gold,#C8A66D)}
+.famgoal.done{background:color-mix(in srgb,var(--gold,#C8A66D) 18%,var(--surface))}.famgoal .x{font-size:34px}.famgoal .t{flex:1;min-width:0}.famgoal b{display:block;font-size:17px}.famgoal small{display:block;color:var(--muted);font-weight:700;font-size:13px}.famgoal .bar{display:block;margin-top:5px}
+.setcard .lb,.holgrp .lb,.sheet>.lb{font-weight:800;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}.setcard .setrow{padding:8px 0;border-top:1px solid var(--line)}.setcard .lb+.setrow{border-top:0}.pinbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.spk{width:40px;font-size:20px;color:var(--ink)}
+.rvlist{display:flex;flex-direction:column;gap:8px}.rvrow{display:flex;align-items:center;gap:10px}.rvrow .t{flex:1;min-width:0}.rvrow b{display:block}.rvrow small{display:block;color:var(--muted);font-weight:700;font-size:13px}.rvrow .bar{display:block;margin-top:4px}
+.rvday{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-weight:700}.rvday b{flex:0 0 92px}.rvday span{min-width:0;overflow-wrap:break-word}
+.holdates{display:flex;gap:10px;flex-wrap:wrap}.holdates>span{flex:1 1 150px}.holgrp{margin-bottom:10px}.holgrp .lb{display:flex;gap:8px;align-items:center}
 .wallets{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .wallet{display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:var(--surface);border:2px solid var(--line);text-align:left;box-shadow:var(--shadow)}
 .wallet.on{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,var(--surface))}
@@ -363,8 +381,8 @@ const EMOJI_CATS=[
 const EMOJI_THINGS=[...new Set(EMOJI_CATS.flatMap(c=>c[3]))];
 
 /* ---------- Datenspeicher (geteilt über db, sonst lokal) ---------- */
-const COLS=["members","chores","tasks","shopping","rides","events","occ","lists","stats","routines","rewards","redeem"];
-const COLMAP={reward:"rewards",wish:"rewards",routine:"routines",chore:"chores",task:"tasks",ride:"rides",event:"events",member:"members",list:"lists"};
+const COLS=["members","chores","tasks","shopping","rides","events","occ","lists","stats","routines","rewards","redeem","meals"];
+const COLMAP={meal:"meals",famgoal:"stats",reward:"rewards",wish:"rewards",routine:"routines",chore:"chores",task:"tasks",ride:"rides",event:"events",member:"members",list:"lists"};
 const S={}; COLS.forEach(c=>S[c]=new Map());
 let mode="loading", loadErr="", live=null;
 const LKEY="leeway-familienboard-v1";
@@ -392,7 +410,7 @@ const SLOTS=[["morgen","🌅","Morgens",5,11],["mittag","☀️","Mittags",11,14
 const SLOT=Object.fromEntries(SLOTS.map(x=>[x[0],x])), SLOT_ORDER=["morgen","mittag","nachmittag","abend"];
 function curSlot(){const h=new Date().getHours();return h<11?"morgen":h<14?"mittag":h<18?"nachmittag":"abend"}
 const MODES={rotate:"Abwechselnd",together:"Alle gemeinsam",plan:"Feste Tage pro Person"};
-function choreDue(c,d){if(c.state==="pause"||key(d)<c.start)return false;if(c.mode==="plan")return((c.plan||{})[dow(d)]||[]).some(id=>member(id));return (c.days||[]).includes(dow(d))}
+function choreDue(c,d){if(c.state==="pause"||key(d)<c.start)return false;{const hl=S.stats.get("holiday");if(hl&&hl.off&&key(d)>=hl.from&&key(d)<=hl.to&&hl.off.includes(c.id))return false}if(c.mode==="plan")return((c.plan||{})[dow(d)]||[]).some(id=>member(id));return (c.days||[]).includes(dow(d))}
 function choreBase(c,d,sl){
   if(c.mode==="together")return (c.rot||[]).filter(id=>member(id));
   if(c.mode==="plan")return ((c.plan||{})[dow(d)]||[]).filter(id=>member(id));
@@ -441,7 +459,7 @@ function weekStars(mid){
 }
 
 /* ---------- Zustand der Oberfläche ---------- */
-const TABS=[["heute","☀️","Heute"],["einkauf","📝","Listen"],["dienste","🔁","Dienste"],["laden","⭐","Sterne"],["fahrten","🚗","Fahrten"],["kalender","📅","Kalender"],["familie","👪","Familie"]];
+const TABS=[["heute","☀️","Heute"],["einkauf","📝","Listen"],["essen","🍽️","Essen"],["dienste","🔁","Dienste"],["laden","⭐","Sterne"],["fahrten","🚗","Fahrten"],["kalender","📅","Kalender"],["familie","👪","Familie"]];
 const UI={tab:"heute",dayOff:0,calMonth:null,calSel:null,shopDept:"oft",listId:"einkauf",shopMode:false,allDay:false};
 try{UI.allDay=localStorage.getItem("leeway-allday")==="1"}catch(e){}
 try{const m=localStorage.getItem("leeway-shopmode");UI.shopMode=m?m==="1":innerWidth<700}catch(e){UI.shopMode=innerWidth<700}
@@ -458,14 +476,15 @@ function viewHeute(){
   const label=UI.dayOff===0?"Heute":UI.dayOff===1?"Morgen":UI.dayOff===-1?"Gestern":shortDate(d);
   // Termine & Fahrten
   const evs=list("events").filter(e=>eventOn(e,d)).map(e=>({...e,_t:"e"}));
-  const rides=list("rides").filter(r=>rideOn(r,d)).map(r=>({...r,_t:"r"}));
+  const rides=ridesL().filter(r=>rideOn(r,d)).map(r=>({...r,_t:"r"}));
   const all=[...evs,...rides].sort(byTime);
   let h=`<div class="daynav">
     <button class="btn soft small nav" data-act="day" data-v="-1" aria-label="Vorheriger Tag">‹</button>
     <button class="btn small ${isToday?"":"soft"}" data-act="day" data-v="0">${esc(label)}</button>
     <button class="btn soft small nav" data-act="day" data-v="1" aria-label="Nächster Tag">›</button>
-    <span class="muted" style="font-weight:700">${isToday?"":esc(longDate(d))}</span></div>`;
-  h+=`<h2 class="sec">📌 ${isToday?"Heute los":"Termine"} <span class="sp"></span><button class="btn soft small" data-act="new" data-k="event" data-date="${dk}">＋ Termin</button><button class="btn soft small" data-act="new" data-k="ride" data-date="${dk}">＋ Fahrt</button></h2>`;
+    <span class="muted" style="font-weight:700">${isToday?"":esc(longDate(d))}</span>${dow(d)>=5&&isToday?`<span class="sp"></span><button class="btn soft small" data-act="review">🗓 Wochenrückblick</button>`:""}</div>`;
+  h+=heuteExtras(d,dk,isToday);
+  h+=`<h2 class="sec">📌 ${isToday?"Heute los":"Termine"} <span class="sp"></span><button class="btn soft small" data-act="new" data-k="event" data-date="${dk}">＋ Termin</button>${modOn("rides")?`<button class="btn soft small" data-act="new" data-k="ride" data-date="${dk}">＋ Fahrt</button>`:""}</h2>`;
   if(all.length){
     let nextId=null, nowIds=new Set();
     if(isToday){for(const x of all){const st=timeState(x);if(st==="now")nowIds.add(x.id);if(st==="upcoming"&&!nextId)nextId=x.id}}
@@ -482,20 +501,20 @@ function viewHeute(){
       const drv=member(rideDriver(x,d)), kids=(x.kids||[]).map(member).filter(Boolean);
       return `<button class="chipcard ${cls} ${drv?"":"needdriver"}" data-act="rideday" data-id="${esc(x.id)}" data-date="${dk}"><span class="t">${esc(x.time?span(x):"")}</span><span class="x">${esc(x.emoji||"🚗")}</span><span>${badge}<b>${esc(x.title)}</b><small>${kids.map(m=>esc(m.emoji)).join(" ")} · ${drv?"fährt: "+esc(drv.emoji+" "+drv.name):"⚠️ Fahrer gesucht"}</small></span></button>`;
     }).join("")+`</div>`;
-  } else h+=`<p class="muted" style="margin:0 0 6px;font-weight:700">Keine Termine oder Fahrten.</p>`;
+  } else h+=`<p class="muted" style="margin:0 0 6px;font-weight:700">${modOn("rides")?"Keine Termine oder Fahrten.":"Keine Termine."}</p>`;
   // Personen-Spalten
   const focus=isToday&&!UI.allDay&&!UI.sortMode, cs=curSlot(), ci=SLOT_ORDER.indexOf(cs);
   h+=`<h2 class="sec">✅ Wer macht was<span class="sp"></span>${prefs().hideDone&&!UI.sortMode?`<button class="btn soft small" data-act="showdone">${UI.showDone?"🙈 Erledigte ausblenden":"✓ Erledigte anzeigen"}</button>`:""}${isToday&&!UI.sortMode?`<button class="btn soft small" data-act="allday">${UI.allDay?"⏱️ Nur was jetzt dran ist":"👀 Ganzen Tag zeigen"}</button>`:""}<button class="btn ${UI.sortMode?"":"soft"} small" data-act="sortmode">${UI.sortMode?"✓ Fertig sortiert":"↕️ Reihenfolge"}</button></h2>`;
   if(UI.sortMode)h+=`<p class="muted" style="margin:-4px 0 10px;font-weight:700">Mit ▲▼ die Reihenfolge ändern. Sie gilt ab sofort jeden Tag. Einmalige Aufgaben bleiben, wo sie sind.</p>`;
   if(focus)h+=`<p class="muted" style="margin:-4px 0 10px;font-weight:700">Gerade: ${SLOT[cs][1]} ${SLOT[cs][2]}. Was später dran ist, erscheint zur richtigen Zeit.</p>`;
   h+=`<div class="board">`;
-  const itemHtml=(i,m)=>`<div class="item ${i.done?"done":""} ${i.done&&prefs().hideDone&&!UI.showDone?"fading":""}"><button class="ic" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-hidden="true" tabindex="-1">${esc(i.emoji)}</button><button class="tx" style="text-align:left" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}">${esc(i.title)}${i.sub?`<small>${esc(i.sub)}</small>`:""}</button><button class="check" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-label="${i.done?"Rückgängig":"Erledigt"}">${i.done?"✓":""}</button><button class="more" data-act="itemmenu" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-label="Mehr">⋯</button></div>`;
+  const itemHtml=(i,m)=>`<div class="item ${i.done?"done":""} ${i.done&&prefs().hideDone&&!UI.showDone?"fading":""}">${prefs().tts?`<button class="ic" data-act="speak" data-v="${esc(i.title)}" aria-label="Vorlesen: ${esc(i.title)}">${esc(i.emoji)}</button>`:`<button class="ic" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-hidden="true" tabindex="-1">${esc(i.emoji)}</button>`}<button class="tx" style="text-align:left" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}">${esc(i.title)}${i.sub?`<small>${esc(i.sub)}</small>`:""}</button><button class="check" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-label="${i.done?"Rückgängig":"Erledigt"}">${i.done?"✓":""}</button><button class="more" data-act="itemmenu" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-label="Mehr">⋯</button></div>`;
   for(const m of ms){
     const its=[];
     for(const c of list("chores")) if(choreDue(c,d)){const o=occ(c.id,d),ss=choreSlots(c);for(const sl of ss){const s1=ss.length>1?sl:null;if(!choreAssignees(c,d,false,s1).includes(m.id))continue;const base=choreBase(c,d,s1);const swapped=o&&((o.who===m.id&&!base.includes(m.id))||(o.swap&&Object.values(o.swap).includes(m.id)&&!base.includes(m.id)));const ref=s1?c.id+"@"+sl:c.id;its.push({t:"c",id:ref,emoji:c.emoji,title:c.title,slot:sl,rank:sortKey(c,sl),created:c.created||0,done:!!choreDoneBy(S.occ.get(ref+"_"+dk))[m.id],sub:swapped?"übernommen":""})}}
     for(const x of list("tasks")) if(x.who===m.id&&(x.date===dk||(isToday&&x.date<dk&&!x.done)))its.push({t:"t",id:x.id,emoji:x.emoji||"📝",title:x.title,slot:x.date<dk?"any":(x.slot||"any"),rank:x.date<dk?0:autoRank(x.title,x.slot||"any")+.5,created:x.created||0,done:!!x.done,sub:x.date<dk?"seit "+shortDate(parse(x.date)):""});
     const done=its.filter(i=>i.done).length, pct=its.length?Math.round(done/its.length*100):0;
-    h+=`<section class="col" style="--pc:${esc(m.color)}"><div class="colhead">${avatar(m)}<div style="min-width:0;flex:1"><div class="nm">${esc(m.name)}</div><div class="meta">${its.length?done+" von "+its.length+" erledigt":"Heute frei"}</div><div class="bar"><i style="width:${pct}%"></i></div></div><div class="stars" title="Sterne auf dem Konto">⭐ ${balance(m.id)}</div></div><div class="items">`;
+    h+=`<section class="col" style="--pc:${esc(m.color)}"><div class="colhead">${avatar(m)}<div style="min-width:0;flex:1"><div class="nm">${esc(m.name)}</div><div class="meta">${its.length?done+" von "+its.length+" erledigt":"Heute frei"}</div><div class="bar"><i style="width:${pct}%"></i></div></div>${modOn("stars")?`<div class="stars" title="Sterne auf dem Konto">⭐ ${balance(m.id)}</div>`:""}${prefs().tts?`<button class="more spk" data-act="speakcol" data-m="${esc(m.id)}" aria-label="${esc(m.name)}: vorlesen">🔊</button>`:""}</div><div class="items">`;
     if(its.length&&done===its.length)h+=`<div class="allgood">Alles geschafft! 🎉</div>`;
     let shown=0; const hide=!!prefs().hideDone&&!UI.showDone&&!UI.sortMode;
     for(const sl of [...SLOT_ORDER,"any"]){
@@ -666,6 +685,18 @@ const favs=()=>{const p=S.stats.get("prefs");return p&&Array.isArray(p.favBlocks
 const prefs=()=>S.stats.get("prefs")||{};
 const setPref=(k,v)=>put("stats","prefs",{...prefs(),[k]:v});
 const JUST={};
+// Bereiche, die nicht jede Familie braucht: erst sichtbar, wenn eingeschaltet
+const MODS=[["meals","🍽️","Essensplan","Gerichte für die Woche planen, Zutaten per Tipp auf die Einkaufsliste."],["rides","🚗","Fahrten","Fahrdienste mit Fahrer-Einteilung, auch im Kalender."],["stars","⭐","Sterne & Belohnungen","Für erledigte Aufgaben gibt es Sterne, die im Sterne-Laden eingelöst werden. Mit Familienziel."]];
+function modOn(k){const v=prefs()["mod_"+k];if(typeof v==="boolean")return v;if(k==="rides")return S.rides.size>0;if(k==="stars")return false;return true}
+const ridesL=()=>modOn("rides")?list("rides"):[];
+const tabsOn=()=>TABS.filter(t=>t[0]==="laden"?modOn("stars"):t[0]==="fahrten"?modOn("rides"):t[0]==="essen"?modOn("meals"):true);
+// Eltern-PIN: Kinderschutz, keine Verschlüsselung
+const parentPinSet=()=>!!prefs().parentPin;
+const parentOK=()=>!parentPinSet()||UNL.has("__parent");
+let PEND=null;
+function guard(el){if(parentOK())return true;PEND={...el.dataset};F={k:"unlock",id:"__parent",pin:""};renderSheet();return false}
+function replay(p){const b=document.createElement("button");for(const k in p)b.dataset[k]=p[k];b.style.display="none";document.body.appendChild(b);b.click();b.remove()}
+function say(t){try{const sy=window.speechSynthesis;if(!sy){toast("Vorlesen geht auf diesem Gerät leider nicht.");return}sy.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";const v=sy.getVoices().find(v=>/^de/i.test(v.lang));if(v)u.voice=v;u.rate=.95;sy.speak(u)}catch(e){}}
 function setFav(title,on){const f=favs().filter(t=>t!==title);if(on)f.push(title);const p=S.stats.get("prefs")||{};put("stats","prefs",{...p,favBlocks:f})}
 const blockBtn=b=>{const i=BLOCKS.indexOf(b);return `<button class="block" data-act="block" data-i="${i}"><span class="x">${b[0]}</span>${esc(b[1])}<small>${SLOT[b[5]][1]} ${esc(SLOT[b[5]][2])}</small></button>`};
 function viewDienste(){
@@ -674,7 +705,8 @@ function viewDienste(){
   h+=fb.length?`<div class="blocks">${fb.map(blockBtn).join("")}</div>`:`<div class="empty">Noch keine Lieblings-Bausteine. Unter „🧩 Alle Bausteine“ mit ☆ auswählen.</div>`;
   const all=list("chores"), act=all.filter(c=>c.state!=="pause"), paused=all.filter(c=>c.state==="pause");
   const rts=list("routines").sort((a,b)=>SLOT_ORDER.indexOf(a.slot)-SLOT_ORDER.indexOf(b.slot)||(a.created||0)-(b.created||0));
-  h+=`<h2 class="sec">📋 Eure Routinen<span class="sp"></span><button class="btn soft small" data-act="new" data-k="routine">＋ Neue Routine</button></h2>`;
+  h+=`<h2 class="sec">📋 Eure Routinen<span class="sp"></span><button class="btn soft small" data-act="holiday">🏖️ Ferien</button><button class="btn soft small" data-act="new" data-k="routine">＋ Neue Routine</button></h2>`;
+  {const hl=holiday();if(hl)h+=`<button class="holnote" data-act="holiday">🏖️ ${esc(hl.label||"Ferien")} ${esc(shortDate(parse(hl.from)))} bis ${esc(shortDate(parse(hl.to)))} · ${hl.off.length===1?"1 Aufgabe":hl.off.length+" Aufgaben"} pausiert · ändern</button>`}
   h+=rts.length?`<div class="rgrid">${rts.map(r=>{const st=list("chores").filter(c=>c.routine===r.id&&c.state!=="pause").sort(seqIn(r.slot));const S0=SLOT[r.slot||"any"];return `<button class="rcard" data-act="edit" data-k="routine" data-id="${esc(r.id)}"><span class="x">${esc(r.emoji)}</span><span class="t"><b>${esc(r.name)}</b><small>${S0[1]} ${esc(S0[2])} · ${st.length===1?"1 Schritt":st.length+" Schritte"}</small><span class="steps">${st.map(c=>esc(c.emoji)).join(" ")||"Noch leer"}</span><span class="redit">✎ Antippen zum Bearbeiten</span></span><span class="who">${(r.rot||[]).map(member).filter(Boolean).map(m=>avatar(m,true)).join("")}</span></button>`}).join("")}</div>`:`<div class="empty">Noch keine Routinen. Legt eine eigene an oder übernehmt eine Vorlage und passt sie an:<div class="chips" style="justify-content:center;margin-top:10px">${BLOCK_GROUPS.map((g,gi)=>g[2]?`<button class="chip" data-act="pack" data-g="${gi}">${g[0]} ${esc(g[1])}</button>`:"").join("")}</div></div>`;
   {const miss=BLOCK_GROUPS.map((g,gi)=>[g,gi]).filter(([g])=>g[2]&&!rts.some(r=>r.name===g[1]));if(rts.length&&miss.length)h+=`<div class="chips" style="margin-top:10px"><span class="muted" style="font-weight:700;align-self:center">Vorlage übernehmen:</span>${miss.map(([g,gi])=>`<button class="chip" data-act="pack" data-g="${gi}">${g[0]} ${esc(g[1])}</button>`).join("")}</div>`}
   h+=`<h2 class="sec">🔁 Einzelne Dienste <span class="muted" style="font-size:16px;font-weight:700">${act.filter(c=>!routineOf(c)).length}</span></h2><p class="muted" style="margin:-4px 0 10px;font-weight:700">So stehen sie auch bei „Heute“ untereinander. Neue Dienste sortieren sich sinnvoll ein, mit ▲▼ könnt ihr selbst verschieben.</p>`;
@@ -700,7 +732,7 @@ function viewFahrten(){
   const t=today(); let h=`<h2 class="sec">🚗 Fahrdienste – nächste 14 Tage<span class="sp"></span><button class="btn small" data-act="new" data-k="ride" data-date="${key(t)}">＋ Fahrt</button></h2>`;
   let any=false;
   for(let i=0;i<14;i++){
-    const d=addDays(t,i), rs=list("rides").filter(r=>rideOn(r,d)).sort(byTime); if(!rs.length)continue; any=true;
+    const d=addDays(t,i), rs=ridesL().filter(r=>rideOn(r,d)).sort(byTime); if(!rs.length)continue; any=true;
     h+=`<div class="daygroup"><h3>${i===0?"Heute":i===1?"Morgen":esc(longDate(d))}</h3>`+rs.map(r=>{
       const drvId=rideDriver(r,d), drv=member(drvId), kids=(r.kids||[]).map(member).filter(Boolean);
       return `<div class="ride ${drv?"":"needdriver"}"><span class="x">${esc(r.emoji||"🚗")}</span><div class="tx"><b>${esc(r.time?span(r):"")} ${esc(r.title)}</b><small>${kids.map(m=>esc(m.emoji+" "+m.name)).join(", ")||"–"}${r.place?" · "+esc(r.place):""}${r.repeat==="weekly"?" · jede Woche":""}</small></div><div class="chips">${adults().map(a=>`<button class="chip ${a.id===drvId?"on":""}" style="--pc:${esc(a.color)}" data-act="setdriver" data-id="${esc(r.id)}" data-date="${key(d)}" data-m="${esc(a.id)}">${esc(a.emoji)} ${a.id===drvId?"fährt":"ich fahre"}</button>`).join("")}<button class="btn soft small" data-act="edit" data-k="ride" data-id="${esc(r.id)}">✎</button></div></div>`;
@@ -711,7 +743,7 @@ function viewFahrten(){
 }
 function itemsOn(d){
   const evs=list("events").filter(e=>eventOn(e,d)).map(e=>({...e,_t:"e"}));
-  const rs=list("rides").filter(r=>rideOn(r,d)).map(r=>({...r,_t:"r"}));
+  const rs=ridesL().filter(r=>rideOn(r,d)).map(r=>({...r,_t:"r"}));
   return [...evs,...rs].sort(byTime);
 }
 function viewKalender(){
@@ -731,15 +763,23 @@ function viewKalender(){
     const who=(x.who||[]).map(member).filter(Boolean);
     return `<button class="chipcard" style="max-width:none" data-act="edit" data-k="event" data-id="${esc(x.id)}"><span class="t">${esc(span(x))}</span><span class="x">${esc(x.emoji||"📅")}</span><span><b>${esc(x.title)}</b><small>${who.length?who.map(m=>esc(m.emoji+" "+m.name)).join(", "):"Alle"}${x.repeat==="yearly"?" · jährlich":x.repeat==="weekly"?" · wöchentlich":""}</small></span></button>`;
   }).join(""):`<div class="empty">Nichts eingetragen.</div>`;
-  a+=`</div><div class="actions" style="margin-top:12px"><button class="btn" data-act="new" data-k="event" data-date="${UI.calSel}">＋ Termin</button><button class="btn soft" data-act="new" data-k="ride" data-date="${UI.calSel}">＋ Fahrt</button></div>
-  <div class="card" style="margin-top:16px"><p style="font-weight:800">📤 Kalender teilen</p><p class="muted">Lade alle Termine und Fahrten als Kalenderdatei (.ics) herunter und öffne sie im Handy-Kalender. Die Datei ist eine Momentaufnahme: Nach Änderungen einfach neu herunterladen.</p><button class="btn soft small" data-act="ics">Kalenderdatei herunterladen</button></div></div>`;
+  a+=`</div><div class="actions" style="margin-top:12px"><button class="btn" data-act="new" data-k="event" data-date="${UI.calSel}">＋ Termin</button>${modOn("rides")?`<button class="btn soft" data-act="new" data-k="ride" data-date="${UI.calSel}">＋ Fahrt</button>`:""}<button class="btn soft" data-act="review">🗓 Wochenrückblick</button></div>
+  <div class="card" style="margin-top:16px"><p style="font-weight:800">📤 Kalender teilen</p><p class="muted">Lade alle Termine${modOn("rides")?" und Fahrten":""} als Kalenderdatei (.ics) herunter und öffne sie im Handy-Kalender. Die Datei ist eine Momentaufnahme: Nach Änderungen einfach neu herunterladen.</p><button class="btn soft small" data-act="ics">Kalenderdatei herunterladen</button></div></div>`;
   return `<div class="calwrap">${g}${a}</div>`;
 }
 function viewFamilie(){
-  let h=`<h2 class="sec">👪 Familie<span class="sp"></span><button class="btn small" data-act="new" data-k="member">＋ Person</button></h2><div class="members">`+members().map(m=>`<button class="member" data-act="edit" data-k="member" data-id="${esc(m.id)}" style="--pc:${esc(m.color)}">${avatar(m)}<span><b>${esc(m.name)}</b><span class="muted" style="font-weight:700">${m.kind==="kid"?"Kind":"Erwachsen"} · ⭐ ${weekStars(m.id)} diese Woche</span></span></button>`).join("")+`</div>`;
+  let h=`<h2 class="sec">👪 Familie<span class="sp"></span><button class="btn small" data-act="new" data-k="member">＋ Person</button></h2><div class="members">`+members().map(m=>`<button class="member" data-act="edit" data-k="member" data-id="${esc(m.id)}" style="--pc:${esc(m.color)}">${avatar(m)}<span><b>${esc(m.name)}</b><span class="muted" style="font-weight:700">${m.kind==="kid"?"Kind":"Erwachsen"}${modOn("stars")?" · ⭐ "+weekStars(m.id)+" diese Woche":""}</span></span></button>`).join("")+`</div>`;
   if(!members().length)h+=onboarding();
-  const hd=!!prefs().hideDone;
-  h+=`<h2 class="sec">⚙️ Einstellungen</h2><div class="card"><div class="setrow"><span><b>Erledigte Aufgaben ausblenden</b><small class="muted">Abgehakte Aufgaben verschwinden bei „Heute“ kurz nach dem Abhaken. So bleibt die Liste kurz. Oben bei „Wer macht was“ holt „✓ Erledigte anzeigen“ sie zurück.</small></span><button class="switch ${hd?"on":""}" data-act="pref" data-v="hideDone" role="switch" aria-checked="${hd}"><i></i></button></div></div>`;
+  const P=prefs(), sw=(on,act,v)=>`<button class="switch ${on?"on":""}" data-act="${act}" data-v="${v}" role="switch" aria-checked="${on}"><i></i></button>`;
+  const row=(t,sub,ctl)=>`<div class="setrow"><span><b>${t}</b><small class="muted">${sub}</small></span>${ctl}</div>`;
+  h+=`<h2 class="sec">⚙️ Einstellungen${parentPinSet()&&UNL.has("__parent")?`<span class="sp"></span><button class="btn soft small" data-act="plock">🔒 Eltern-Bereich sperren</button>`:""}</h2><div class="card setcard"><div class="lb">Bereiche</div>`;
+  h+=MODS.map(([k,e,t,sub])=>row(e+" "+t,sub,sw(modOn(k),"mod",k))).join("");
+  h+=`<div class="lb" style="margin-top:14px">Anzeige</div>`;
+  h+=row("🔊 Vorlesen","Tippt ein Kind bei „Heute“ auf das Bild einer Aufgabe, liest das Tablet sie vor. 🔊 am Namen liest alles vor, was gerade dran ist.",sw(!!P.tts,"pref","tts"));
+  h+=row("✓ Erledigte Aufgaben ausblenden","Abgehakte Aufgaben verschwinden bei „Heute“ kurz nach dem Abhaken. Oben holt „✓ Erledigte anzeigen“ sie zurück.",sw(!!P.hideDone,"pref","hideDone"));
+  h+=`<div class="lb" style="margin-top:14px">Eltern-Bereich</div>`;
+  h+=row("🔒 Eltern-PIN",parentPinSet()?"Einstellungen, Ferien, Preise im Sterne-Laden und das Abhaken von Einlösungen brauchen die PIN.":"Schützt Einstellungen, Ferien, Preise und Einlösungen vor kleinen Fingern. Ist ein Kinderschutz, keine Verschlüsselung.",parentPinSet()?`<span class="pinbtns"><button class="btn soft small" data-act="setpinstart">Ändern</button><button class="btn soft small" data-act="pinclear">Entfernen</button></span>`:`<button class="btn small" data-act="setpinstart">PIN festlegen</button>`);
+  h+=`</div>`;
   h+=`<h2 class="sec">ℹ️ So nutzt ihr das Board</h2><div class="card">
   <p><b>Familientablet:</b> Seite öffnen und „Zum Home-Bildschirm“ hinzufügen. Mit „🔆 Bildschirm an“ oben bleibt das Display wach, solange die Seite offen ist.</p>
   <p><b>Andere Geräte:</b> Dieselbe Adresse auf dem Handy öffnen und einmal mit dem Familien-Passwort anmelden. Danach bleibt das Gerät angemeldet, Änderungen erscheinen auf allen Geräten sofort.</p>
@@ -748,15 +788,98 @@ function viewFamilie(){
 }
 
 
+
+/* ---------- Essensplan ---------- */
+const MEAL_EMOJI=["🍽️","🍝","🍕","🍔","🌮","🥞","🧇","🍲","🥘","🍛","🍚","🍜","🥗","🥪","🐟","🍗","🥩","🥔","🥦","🥟","🍳","🥧","🍰","🍦"];
+// [Bild, Gericht, Zutaten]
+const DISHES=[["🍝","Spaghetti Bolognese",["Spaghetti","Hackfleisch","Passierte Tomaten","Zwiebeln","Knoblauch","Parmesan"]],["🍝","Nudeln mit Tomatensoße",["Nudeln","Tomatensoße","Parmesan"]],["🥞","Pfannkuchen",["Mehl","Eier","Milch","Apfelmus"]],["🐟","Fischstäbchen mit Kartoffelpüree",["Fischstäbchen","Kartoffeln","Milch","Butter","Erbsen"]],["🍕","Pizza",["Pizzateig","Tomatensoße","Mozzarella","Salami","Paprika"]],["🍲","Gemüsesuppe",["Karotten","Kartoffeln","Lauch","Staudensellerie","Brühe"]],["🌮","Wraps",["Wraps","Hackfleisch","Mais (Dose)","Tomaten","Gurke","Reibekäse","Schmand"]],["🍝","Lasagne",["Lasagneplatten","Hackfleisch","Passierte Tomaten","Reibekäse","Milch","Butter","Mehl"]],["🌶️","Chili sin Carne",["Kidneybohnen","Mais (Dose)","Dosentomaten","Paprika","Zwiebeln","Reis"]],["🍗","Hähnchen mit Reis",["Hähnchenbrust","Reis","Brokkoli","Karotten"]],["🥔","Kartoffelsuppe mit Würstchen",["Kartoffeln","Karotten","Lauch","Wiener Würstchen","Brühe"]],["🍚","Milchreis mit Zimt",["Milchreis","Milch","Zucker","Zimt"]],["🥧","Flammkuchen",["Pizzateig","Schmand","Speckwürfel","Zwiebeln"]],["🍳","Rührei mit Brot",["Eier","Brot","Schnittlauch","Butter"]],["🍔","Burger",["Burgerbrötchen","Rinderhack","Tomaten","Kopfsalat","Käsescheiben","Ketchup"]],["🥟","Maultaschen in Brühe",["Maultaschen","Brühe","Schnittlauch"]],["🧇","Waffeln",["Mehl","Eier","Milch","Butter","Zucker"]],["🥦","Gemüsepfanne mit Reis",["Reis","Zucchini","Paprika","Karotten","Sojasoße"]],["🥗","Nudelsalat",["Nudeln","Mais (Dose)","Erbsen","Gewürzgurken","Fleischwurst","Mayonnaise"]],["🥪","Abendbrot",["Brot","Butter","Käse","Aufschnitt","Gurke","Tomaten"]]];
+function dishList(){const own=Object.values((S.stats.get("dishes")||{}).list||{}).sort((a,b)=>(b.n||0)-(a.n||0)).map(x=>[x.e||"🍽️",x.t,x.ing||[]]);const seen=new Set(own.map(x=>norm(x[1])));return [...own,...DISHES.filter(x=>!seen.has(norm(x[1])))].slice(0,32)}
+function learnDish(d){const st=S.stats.get("dishes")||{list:{}},l={...(st.list||{})},k=norm(d.title).slice(0,60);if(!k)return;const o=l[k]||{n:0};l[k]={t:d.title,e:d.emoji,ing:d.ing,n:(o.n||0)+1};const ks=Object.keys(l);if(ks.length>80)ks.sort((a,b)=>(l[a].n||0)-(l[b].n||0)).slice(0,ks.length-80).forEach(x=>delete l[x]);put("stats","dishes",{list:l})}
+function shopAddQuiet(text){text=String(text||"").trim().slice(0,80);if(!text)return 0;const ex=itemsOf("einkauf").find(i=>norm(i.text)===norm(text));if(ex){if(ex.done){put("shopping",ex.id,{...ex,done:false});return 1}return 0}const c=classify(text);put("shopping",uid(),{text,emoji:c.emoji,dept:c.dept,list:"einkauf",done:false,at:Date.now()});learnShop(text,c.emoji,c.dept);return 1}
+function mealsToShop(keys){let n=0,had=0,ms=0;for(const k of keys){const m=S.meals.get(k);if(!m||!(m.ing||[]).length)continue;ms++;for(const x of m.ing){if(shopAddQuiet(x))n++;else had++}put("meals",k,{...m,shopped:true})}
+  toast(ms?(n?n+(n===1?" Zutat":" Zutaten")+" auf der Einkaufsliste":"Alles steht schon auf der Liste")+(n&&had?" · "+had+" standen schon drauf":""):"Noch keine Gerichte mit Zutaten in dieser Woche")}
+const mealMon=()=>addDays(today(),-dow(today())+7*(UI.mealWk||0));
+function nextFreeMealDay(){const t=today();for(let i=1;i<15;i++){const k=key(addDays(t,i));if(!S.meals.get(k))return k}return key(addDays(t,1))}
+function viewEssen(){
+  const t=today(), mon=mealMon(), wk=UI.mealWk||0;
+  const lab=wk===0?"Diese Woche":wk===1?"Nächste Woche":wk===-1?"Letzte Woche":"Woche vom "+mon.getDate()+"."+(mon.getMonth()+1)+".";
+  let h=`<div class="daynav"><button class="btn soft small nav" data-act="mealwk" data-v="-1" aria-label="Vorige Woche">‹</button><button class="btn small ${wk?"soft":""}" data-act="mealwk" data-v="0">${esc(lab)}</button><button class="btn soft small nav" data-act="mealwk" data-v="1" aria-label="Nächste Woche">›</button><span class="muted" style="font-weight:700">${esc(shortDate(mon))} – ${esc(shortDate(addDays(mon,6)))}</span></div>`;
+  h+=`<h2 class="sec">🍽️ Essensplan<span class="sp"></span><button class="btn small" data-act="mealshop">🛒 Zutaten der Woche auf die Einkaufsliste</button></h2><div class="dlist meals">`;
+  for(let i=0;i<7;i++){const d=addDays(mon,i),k=key(d),m=S.meals.get(k),by=m&&member(m.by),n=m?(m.ing||[]).length:0;
+    h+=`<div class="crw ${k===key(t)?"istoday":""}"><button class="crow" data-act="meal" data-date="${k}"><span class="day"><b>${DOW[i]}</b><small>${d.getDate()}.${d.getMonth()+1}.</small></span><span class="x">${m?esc(m.emoji||"🍽️"):"＋"}</span><span class="t">${m?`<b>${esc(m.title)}</b><small>${n?n+(n===1?" Zutat":" Zutaten"):"ohne Zutatenliste"}${by?" · Wunsch von "+esc(by.name):""}</small>`:`<b class="muted" style="font-weight:700">Noch nichts geplant</b>`}</span>${by?`<span class="who">${avatar(by,true)}</span>`:""}</button>${n?`<button class="more" data-act="mealshop1" data-id="${k}" aria-label="Zutaten auf die Einkaufsliste" title="${m.shopped?"Schon auf die Liste gesetzt":"Zutaten auf die Einkaufsliste"}">${m.shopped?"✓":"🛒"}</button>`:""}</div>`}
+  h+=`</div><p class="muted" style="font-weight:700;margin-top:10px">Eure Gerichte merkt sich das Board und schlägt sie beim nächsten Mal mit Zutaten vor.</p>`;
+  return h;
+}
+
+/* ---------- Familienziel ---------- */
+const famTotal=()=>members().reduce((a,m)=>a+(walletOf(m.id).earned||0),0);
+function famGoalHtml(compact){const g=S.stats.get("famgoal");
+  if(!g||!g.title)return compact?"":`<div class="empty">Noch kein Familienziel. Alle Sterne zählen dann zusätzlich für ein gemeinsames Ziel, zum Beispiel einen Ausflug. Vom Konto wird dabei nichts abgezogen.<div style="margin-top:10px"><button class="btn" data-act="new" data-k="famgoal">🎉 Familienziel festlegen</button></div></div>`;
+  const have=Math.max(0,famTotal()-(g.base||0)),pct=Math.min(100,Math.round(have/Math.max(1,g.target)*100)),done=have>=g.target;
+  return `<div class="famgoal ${done?"done":""}"><span class="x">${esc(g.emoji||"🎉")}</span><span class="t"><b>${compact?"Familienziel: ":""}${esc(g.title)}</b><small>⭐ ${Math.min(have,g.target)} von ${g.target}${done?" · geschafft! 🎉":" · alle sammeln gemeinsam"}</small><span class="bar"><i style="width:${pct}%"></i></span></span>${compact?"":`${done?`<button class="btn small" data-act="famgoaldone">✓ Erfüllt</button>`:""}<button class="more" data-act="edit" data-k="famgoal" data-id="famgoal" aria-label="Familienziel bearbeiten">✎</button>`}</div>`}
+
+/* ---------- Countdown, Ferien, Heute-Extras ---------- */
+function nextOcc(e,from){const s=parse(e.date);if(e.repeat==="yearly"){let d=new Date(from.getFullYear(),s.getMonth(),s.getDate());if(key(d)<key(from))d=new Date(from.getFullYear()+1,s.getMonth(),s.getDate());return d}if(e.repeat==="weekly")return null;return key(s)>=key(from)?s:null}
+function countdowns(){const t=today(),out=[];for(const e of list("events")){const d=nextOcc(e,t);if(!d)continue;const n=diffDays(t,d);if(n<1)continue;if(e.countdown==="1"?n<=365:(e.repeat==="yearly"&&n<=30))out.push({e,n})}
+  const hol=holiday();if(hol){const n=diffDays(t,parse(hol.from));if(n>=1&&n<=60)out.push({e:{emoji:"🏖️",title:hol.label||"Ferien",id:"__hol"},n})}
+  return out.sort((a,b)=>a.n-b.n).slice(0,4)}
+const holiday=()=>{const h=S.stats.get("holiday");return h&&h.from&&h.to&&h.to>=key(today())?h:null};
+const holActive=d=>{const h=holiday();return h&&key(d)>=h.from&&key(d)<=h.to?h:null};
+const SCHOOL_RX=/schul|brotdose|trinkflasche|hausaufgab|ranzen|elternbrief|vokabel|nach der schule|schuhe & jacke anziehen/i;
+function heuteExtras(d,dk,isToday){let h="";
+  const hol=holActive(d);if(hol)h+=`<button class="holnote" data-act="holiday">🏖️ ${esc(hol.label||"Ferien")} bis ${esc(shortDate(parse(hol.to)))} · ${hol.off.length===1?"1 Aufgabe":hol.off.length+" Aufgaben"} pausiert</button>`;
+  if(modOn("meals")){const ml=S.meals.get(dk);if(ml)h+=`<button class="mealline" data-act="meal" data-date="${dk}"><span class="x">${esc(ml.emoji||"🍽️")}</span><span>${isToday?"Heute":"An dem Tag"} gibt's: <b>${esc(ml.title)}</b></span></button>`}
+  if(isToday){const cds=countdowns();if(cds.length)h+=`<div class="cdowns">${cds.map(c=>`<button class="cd" ${c.e.id==="__hol"?'data-act="holiday"':`data-act="edit" data-k="event" data-id="${esc(c.e.id)}"`}><span class="x">${esc(c.e.emoji||"📅")}</span><span><b>${c.n===1?"Morgen!":"Noch "+c.n+" Tage"}</b><small>bis ${esc(c.e.title)}</small></span></button>`).join("")}</div>`}
+  if(isToday&&modOn("stars"))h+=famGoalHtml(true);
+  return h}
+
+/* ---------- Wochenrückblick ---------- */
+function weekStats(mid,mon,upto){let due=0,done=0;const uk=key(upto);for(let i=0;i<7;i++){const d=addDays(mon,i),dk=key(d);if(dk>uk)break;
+  for(const c of list("chores"))if(choreDue(c,d)){const ss=choreSlots(c);for(const sl of ss){const s1=ss.length>1?sl:null;if(!choreAssignees(c,d,false,s1).includes(mid))continue;due++;if(choreDoneBy(S.occ.get((s1?c.id+"@"+sl:c.id)+"_"+dk))[mid])done++}}}
+  for(const x of list("tasks"))if(x.who===mid&&x.date>=key(mon)&&x.date<=uk){due++;if(x.done)done++}return{due,done}}
+function renderReview(){
+  const t=today(), mon=addDays(t,-dow(t)), nmon=addDays(mon,7);
+  let h=`<h2>🗓 Wochenrückblick<span class="sp"></span><button class="more" data-act="close" aria-label="Schließen">✕</button></h2><p class="muted" style="font-weight:700;margin:-4px 0 12px">${esc(shortDate(mon))} bis ${esc(shortDate(addDays(mon,6)))}</p>`;
+  h+=`<div class="lb">✅ Das habt ihr diese Woche geschafft</div><div class="rvlist">`+members().map(m=>{const w=weekStats(m.id,mon,t),pct=w.due?Math.round(w.done/w.due*100):0;return `<div class="rvrow" style="--pc:${esc(m.color)}">${avatar(m,true)}<span class="t"><b>${esc(m.name)}</b><small>${w.due?w.done+" von "+w.due+" Aufgaben erledigt"+(pct>=90?" · super! 🎉":""):"Diese Woche frei"}${modOn("stars")?" · ⭐ "+weekStars(m.id):""}</small><span class="bar"><i style="width:${pct}%"></i></span></span></div>`}).join("")+`</div>`;
+  const nx=[];for(let i=0;i<7;i++){const d=addDays(nmon,i),its=itemsOn(d);if(its.length)nx.push(`<div class="rvday"><b>${esc(shortDate(d))}</b><span>${its.map(x=>esc((x.emoji||"📅")+" "+(x.time?x.time+" ":"")+x.title)).join(" · ")}</span></div>`)}
+  h+=`<div class="lb" style="margin-top:14px">📅 Nächste Woche</div>${nx.length?nx.join(""):`<p class="muted" style="font-weight:700;margin:0">Noch nichts eingetragen.</p>`}`;
+  const cds=countdowns().filter(c=>c.n<=14);if(cds.length)h+=`<p style="font-weight:800;margin:10px 0 0">${cds.map(c=>esc(c.e.emoji+" "+c.e.title)+": noch "+c.n+(c.n===1?" Tag":" Tage")).join(" · ")}</p>`;
+  if(modOn("rides")){const miss=[];for(let i=0;i<14;i++){const d=addDays(t,i);for(const r of ridesL().filter(r=>rideOn(r,d)))if(!member(rideDriver(r,d)))miss.push(esc(shortDate(d)+" "+(r.time||"")+" "+r.title))}
+    h+=`<div class="lb" style="margin-top:14px">🚗 Fahrten ohne Fahrer (14 Tage)</div>${miss.length?`<p style="font-weight:700;margin:0 0 8px">${miss.join("<br>")}</p><button class="btn soft small" data-act="gotab" data-v="fahrten">Fahrer eintragen</button>`:`<p class="muted" style="font-weight:700;margin:0">Alle Fahrten haben einen Fahrer. 👍</p>`}`}
+  if(modOn("meals")){let n=0;for(let i=0;i<7;i++)if(S.meals.get(key(addDays(nmon,i))))n++;h+=`<div class="lb" style="margin-top:14px">🍽️ Essen nächste Woche</div><p style="font-weight:700;margin:0 0 8px">${n?n+" von 7 Tagen geplant.":"Noch nichts geplant."}</p><button class="btn soft small" data-act="gotab" data-v="essen" data-w="1">Essen planen</button>`}
+  if(modOn("stars")){const o=list("redeem").filter(x=>x.state!=="done").length;if(o)h+=`<div class="lb" style="margin-top:14px">🎁 Eingelöst, noch zu erfüllen</div><p style="font-weight:700;margin:0 0 8px">${o===1?"1 Belohnung wartet.":o+" Belohnungen warten."}</p><button class="btn soft small" data-act="gotab" data-v="laden">Ansehen</button>`}
+  $("#sheetRoot").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="Wochenrückblick">${h}<div class="actions"><span class="sp"></span><button class="btn" data-act="close">Fertig</button></div></div></div>`;
+}
+
+/* ---------- Ferienmodus ---------- */
+function openHoliday(){const cur=S.stats.get("holiday");const t=key(today());
+  const d=cur&&cur.to>=t?JSON.parse(JSON.stringify(cur)):{label:"Ferien",from:t,to:key(addDays(today(),13)),off:list("chores").filter(c=>{const r=routineOf(c);return SCHOOL_RX.test(c.title)||(r&&SCHOOL_RX.test(r.name))}).map(c=>c.id)};
+  F={k:"holiday",d,had:!!(cur&&cur.to>=t)};renderSheet()}
+function renderHoliday(){const d=F.d, off=new Set(d.off||[]);
+  const chip=c=>`<button class="chip ${off.has(c.id)?"on":""}" data-act="holc" data-id="${esc(c.id)}">${esc(c.emoji)} ${esc(c.title)}</button>`;
+  let g="";for(const r of list("routines")){const st=list("chores").filter(c=>c.routine===r.id);if(!st.length)continue;const all=st.every(c=>off.has(c.id));g+=`<div class="holgrp"><div class="lb">${esc(r.emoji)} ${esc(r.name)} <button class="lnk" data-act="holr" data-id="${esc(r.id)}">${all?"keine":"alle"}</button></div><div class="chips">${st.map(chip).join("")}</div></div>`}
+  const loose=list("chores").filter(c=>!routineOf(c));if(loose.length)g+=`<div class="holgrp"><div class="lb">🔁 Einzelne Dienste</div><div class="chips">${loose.map(chip).join("")}</div></div>`;
+  const h=`<h2>🏖️ Ferien<span class="sp"></span><button class="more" data-act="close" aria-label="Schließen">✕</button></h2>
+  <div class="fld"><label for="f_label">Name</label><input type="text" id="f_label" data-f="label" value="${esc(d.label||"")}" placeholder="z. B. Weihnachtsferien"></div>
+  <div class="fld holdates"><span><label for="f_from">Vom</label><input type="date" id="f_from" data-f="from" value="${esc(d.from)}"></span><span><label for="f_to">Bis einschließlich</label><input type="date" id="f_to" data-f="to" value="${esc(d.to)}"></span></div>
+  <div class="chips" style="margin:-4px 0 12px">${[7,14,21].map(n=>`<button class="chip" data-act="holdur" data-v="${n}">${n/7===1?"1 Woche":n/7+" Wochen"}</button>`).join("")}</div>
+  <div class="fld"><div class="lb">Was pausiert in dieser Zeit? (${off.size} ausgewählt)</div><p class="muted" style="font-weight:700;margin:0 0 8px">Schulsachen sind schon ausgewählt. Danach läuft alles automatisch wieder an.</p>${g||'<p class="muted">Noch keine Dienste angelegt.</p>'}</div>`;
+  const sc=$("#sheetRoot .sheet"),top=sc?sc.scrollTop:0;
+  $("#sheetRoot").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="Ferien">${h}<div class="actions">${F.had?`<button class="btn soft" data-act="holend">Ferien beenden</button>`:""}<span class="sp"></span><button class="btn soft" data-act="close">Abbrechen</button><button class="btn" data-act="holsave">Speichern</button></div></div></div>`;
+  const ns=$("#sheetRoot .sheet");if(ns)ns.scrollTop=top}
+
+/* ---------- Eltern-PIN festlegen ---------- */
+function renderSetPin(){$("#sheetRoot").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" style="max-width:420px"><h2>🔒 ${F.first?"PIN wiederholen":"Neue Eltern-PIN"}<span class="sp"></span><button class="more" data-act="close" aria-label="Schließen">✕</button></h2><p class="muted" style="font-weight:700;text-align:center;margin:0">${F.first?"Zur Sicherheit noch einmal eingeben.":"4 Ziffern, die die Kinder nicht kennen."}</p><div class="pinshow">${[0,1,2,3].map(i=>`<i class="${i<F.pin.length?"on":""}"></i>`).join("")}</div><div class="pinpad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="pinkey2" data-v="${n}">${n}</button>`).join("")}<span></span><button data-act="pinkey2" data-v="0">0</button><button data-act="pinkey2" data-v="back" aria-label="Löschen">⌫</button></div></div></div>`}
+
 /* ---------- Sterne: Konto, Laden, Sparziele ---------- */
 // Konto je Person in stats/w_<id>: {earned, spent, goal}. Sterne werden nie zur Strafe abgezogen, nur beim Einlösen.
 const wallet=mid=>S.stats.get("w_"+mid)||null;
 function starsEarnedAll(mid){let n=0;for(const o of S.occ.values())if(choreDoneBy(o)[mid])n++;for(const x of S.tasks.values())if(x.done&&x.who===mid)n++;return n}
-function walletOf(mid){return wallet(mid)||{earned:starsEarnedAll(mid),spent:0,goal:""}}
+function walletOf(mid){return wallet(mid)||{earned:0,spent:0,goal:""}}
 const balance=mid=>{const w=walletOf(mid);return Math.max(0,(w.earned||0)-(w.spent||0))};
-function addStars(mid,dE,dS){if(!mid)return;const w=wallet(mid)||{earned:Math.max(0,starsEarnedAll(mid)-(dE||0)),spent:0,goal:""};put("stats","w_"+mid,{...w,earned:Math.max(0,(w.earned||0)+(dE||0)),spent:Math.max(0,(w.spent||0)+(dS||0))})}
+function addStars(mid,dE,dS){if(!mid||!modOn("stars"))return;const w=walletOf(mid);put("stats","w_"+mid,{...w,earned:Math.max(0,(w.earned||0)+(dE||0)),spent:Math.max(0,(w.spent||0)+(dS||0))})}
 let walletInit=false;
-function initWallets(){if(walletInit)return;walletInit=true;for(const m of members())if(!wallet(m.id))put("stats","w_"+m.id,{earned:starsEarnedAll(m.id),spent:0,goal:""})}
+function initWallets(){if(!modOn("stars"))return;for(const m of members())if(!wallet(m.id))put("stats","w_"+m.id,{earned:0,spent:0,goal:""})}
 function weekPotential(mid){const t=today();let n=0;for(let i=0;i<7;i++){const d=addDays(t,i);for(const c of list("chores"))if(choreDue(c,d)){const ss=choreSlots(c);for(const sl of ss)if(choreAssignees(c,d,true,ss.length>1?sl:null).includes(mid))n++}}return n}
 function dailyRef(){const ks=members().filter(m=>m.kind==="kid"),arr=(ks.length?ks:members()).map(m=>weekPotential(m.id)/7);const v=arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;return v>0?v:5}
 const priceFor=days=>Math.max(5,Math.round(days*dailyRef()/5)*5);
@@ -775,6 +898,7 @@ function viewLaden(){
   let h=`<h2 class="sec">⭐ Sterne-Konten</h2><p class="muted" style="margin:-4px 0 10px;font-weight:700">Für jede erledigte Aufgabe gibt es einen Stern. Antippen, wer einkaufen möchte.</p><div class="wallets">`;
   h+=order.map(m=>{const b=balance(m.id),w=walletOf(m.id),g=w.goal&&S.rewards.get(w.goal);const pct=g?Math.min(100,Math.round(b/Math.max(1,g.price)*100)):0;
     return `<button class="wallet ${UI.shopper===m.id?"on":""}" style="--pc:${esc(m.color)}" data-act="shopper" data-v="${esc(m.id)}">${avatar(m)}<span class="t"><b>${esc(m.name)}</b><span class="bal">⭐ ${b}</span>${g?`<small>🎯 ${esc(g.emoji)} ${esc(g.title)}: ${Math.min(b,g.price)} von ${g.price}${b>=g.price?" · geschafft! 🎉":""}</small><span class="bar"><i style="width:${pct}%"></i></span>`:`<small>${m.kind==="kid"?"Noch kein Sparziel":"Erwachsen"}</small>`}</span></button>`}).join("")+`</div>`;
+  h+=`<h2 class="sec">🎉 Familienziel</h2>`+famGoalHtml(false);
   const me=member(UI.shopper), bal=balance(me.id), goal=walletOf(me.id).goal;
   h+=`<h2 class="sec">🏪 Sterne-Laden<span class="sp"></span><button class="btn soft small" data-act="new" data-k="wish">💭 Wunsch einreichen</button><button class="btn small" data-act="new" data-k="reward">＋ Belohnung</button></h2>`;
   h+=`<div class="shopfor" style="--pc:${esc(me.color)}">${avatar(me,true)}<span>Es kauft ein: <b>${esc(me.name)}</b> · ⭐ ${bal}</span><span class="sp"></span><span class="muted">🎯 = Sparziel</span></div>`;
@@ -798,13 +922,14 @@ function scheduleRender(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render
 function render(){
   const t=today();
   $("#hdrDate").textContent=longDate(t);
-  $("#tabs").innerHTML=TABS.map(([k,e,l])=>`<button data-act="tab" data-v="${k}" ${UI.tab===k?'aria-current="page"':""}><span class="e">${e}</span>${l}</button>`).join("");
+  $("#tabs").innerHTML=tabsOn().map(([k,e,l])=>`<button data-act="tab" data-v="${k}" ${UI.tab===k?'aria-current="page"':""}><span class="e">${e}</span>${l}</button>`).join("");
   if(mode==="loading"){$("#view").innerHTML=`<div class="empty">Familienboard wird geladen …</div>`;return}
   if(mode==="login"){if(!$("#loginForm"))$("#view").innerHTML=viewLogin();return}
   if(mode==="offline"){$("#view").innerHTML=`<div class="card lockcard"><div class="big">📡</div><h2 class="sec" style="justify-content:center">Keine Verbindung</h2><p class="muted" style="font-weight:700">${esc(loadErr)} Neuer Versuch läuft automatisch …</p><button class="btn" data-act="retry">Jetzt neu versuchen</button></div>`;return}
   migrateRoutines();initWallets();
+  if(!tabsOn().some(t=>t[0]===UI.tab))UI.tab="heute";
   const ae=document.activeElement, aid=ae&&ae.id, av=ae&&ae.value, sel=ae&&ae.selectionStart;
-  const views={heute:viewHeute,einkauf:viewListen,dienste:viewDienste,fahrten:viewFahrten,kalender:viewKalender,familie:viewFamilie,laden:viewLaden};
+  const views={heute:viewHeute,einkauf:viewListen,dienste:viewDienste,fahrten:viewFahrten,kalender:viewKalender,familie:viewFamilie,laden:viewLaden,essen:viewEssen};
   let h=""; if(mode==="local")h+=`<div class="banner">Vorschau-Modus: Daten bleiben nur auf diesem Gerät${loadErr?" ("+esc(loadErr)+")":""}. Die Live-Verbindung ist noch nicht eingerichtet (siehe Anleitung im Repo).</div>`;
   const v=$("#view"), keep=[];for(let el=v.parentElement;el;el=el.parentElement)if(el.scrollTop>0)keep.push([el,el.scrollTop]);
   const se=document.scrollingElement||document.documentElement, wy=window.scrollY, sameTab=UI._lastTab===UI.tab;UI._lastTab=UI.tab;
@@ -819,18 +944,22 @@ let F=null;
 const memberOpts=()=>members().map(m=>[m.id,m.emoji+" "+m.name,m.color]);
 const SPECS={
   chore:{title:"Dienst",nw:"Neuer Dienst",fields:[["title","text","Was ist zu tun?"],["emoji","emojicat","Bild"],["slots","slots","Wann am Tag? Mehrfach antippen geht auch"],["mode","chips","Wer macht es?",()=>Object.entries(MODES)],["rot","chips","Wer wechselt sich ab? (Reihenfolge = Tippen)",memberOpts,{multi:true,ordered:true,show:d=>(d.mode||"rotate")==="rotate"}],["rot","chips","Wer macht es? (alle Ausgewählten)",memberOpts,{multi:true,show:d=>d.mode==="together"}],["days","days","An welchen Tagen?",null,{show:d=>d.mode!=="plan"}],["rhythm","chips","Wie oft wird gewechselt?",()=>Object.entries(RHYTHM),{show:d=>(d.mode||"rotate")==="rotate"}],["plan","plan","Wer macht es an welchem Tag?",null,{show:d=>d.mode==="plan"}],["_prev","preview","So sieht die Woche aus"],["state","chips","Anzeigen",()=>[["aktiv","✅ Aktiv"],["pause","⏸️ Pausiert (ausgeblendet)"]]]]},
+  meal:{title:"Essen",nw:"Essen planen",fields:[["title","text","Was gibt es?"],["_dish","dish","Schnell auswählen"],["emoji","emoji","Bild",MEAL_EMOJI],["date","date","An welchem Tag?"],["ing","textarea","Zutaten (eine pro Zeile)"],["by","chips","Gewünscht von",()=>[["","Niemand Bestimmtes"],...memberOpts()]]]},
+  famgoal:{title:"Familienziel",nw:"Familienziel festlegen",fields:[["title","text","Was wollt ihr gemeinsam erreichen?"],["emoji","emoji","Bild",REWARD_EMOJI],["target","price","Wie viele Sterne zusammen?"]]},
   reward:{title:"Belohnung",nw:"Neue Belohnung",fields:[["title","text","Was gibt es?"],["emoji","emoji","Bild",REWARD_EMOJI],["price","price","Wie viele Sterne?"]]},
   wish:{title:"Wunsch",nw:"Wunsch einreichen",fields:[["by","chips","Wer wünscht sich das?",kidOpts],["title","text","Was wünschst du dir?"],["emoji","emoji","Bild",REWARD_EMOJI]]},
   routine:{title:"Routine",nw:"Neue Routine",fields:[["name","text","Name der Routine"],["emoji","emojicat","Bild"],["slot","slot","Wann am Tag?"],["rot","chips","Für wen?",memberOpts,{multi:true}],["_steps","steps","Schritte (in dieser Reihenfolge)"]]},
   task:{title:"Aufgabe",nw:"Neue Aufgabe",fields:[["title","text","Was ist zu tun?"],["emoji","emojicat","Bild"],["who","chips","Für wen?",memberOpts],["date","date","Wann?"],["slot","slot","Tageszeit"]]},
   ride:{title:"Fahrt",nw:"Neue Fahrt",fields:[["title","text","Wohin / was?"],["emoji","emoji","Bild",["🚗","⚽","🏊","🎵","🎨","🏫","🩺","🎂","🛝","🐴","🥋","🩰"]],["date","date","Datum"],["time","time","Beginn"],["end","time","Ende / Abholung (optional)"],["_dur","dur","Oder Dauer antippen"],["repeat","chips","Wie oft?",()=>[["none","Einmal"],["weekly","Jede Woche"]]],["kids","chips","Wer wird gefahren?",memberOpts,{multi:true}],["driver","chips","Wer fährt?",()=>[["","Noch offen"],...adults().map(m=>[m.id,m.emoji+" "+m.name,m.color])]],["place","text","Ort (optional)"]]},
-  event:{title:"Termin",nw:"Neuer Termin",fields:[["title","text","Was steht an?"],["emoji","emoji","Bild",["📅","🎂","🏫","🩺","🦷","🎉","✈️","👵","⚽","🎵","🍽️","🎄"]],["date","date","Datum"],["time","time","Beginn (leer = ganztags)"],["end","time","Ende"],["_dur","dur","Oder Dauer antippen"],["who","chips","Wer? (nichts gewählt = alle)",memberOpts,{multi:true}],["repeat","chips","Wiederholen",()=>[["none","Nein"],["weekly","Jede Woche"],["yearly","Jedes Jahr"]]]]},
+  event:{title:"Termin",nw:"Neuer Termin",fields:[["title","text","Was steht an?"],["emoji","emoji","Bild",["📅","🎂","🏫","🩺","🦷","🎉","✈️","👵","⚽","🎵","🍽️","🎄"]],["date","date","Datum"],["time","time","Beginn (leer = ganztags)"],["end","time","Ende"],["_dur","dur","Oder Dauer antippen"],["who","chips","Wer? (nichts gewählt = alle)",memberOpts,{multi:true}],["repeat","chips","Wiederholen",()=>[["none","Nein"],["weekly","Jede Woche"],["yearly","Jedes Jahr"]]],["countdown","chips","Countdown auf „Heute“",()=>[["","Nein"],["1","Ja, Tage herunterzählen"]]]]},
   list:{title:"Liste",nw:"Neue Liste",fields:[["_tpl","tpl","Vorlage"],["name","text","Name der Liste"],["emoji","emoji","Bild",["📝","🛒","🔨","🎁","🎄","🧳","✅","🎂","🏡","🌱","📚","🎮","🍽️","🧸","💊","⭐"]],["kind","chips","Art",()=>[["plain","Einfache Liste"],["shop","Mit Supermarkt-Abteilungen"]]],["_pin","pin","Kinderschutz"]]},
   member:{title:"Person",nw:"Neue Person",fields:[["name","text","Name"],["emoji","emoji","Tier",EMOJI_PEOPLE],["color","color","Farbe"],["kind","chips","Rolle",()=>[["kid","Kind"],["adult","Erwachsen"]]]]}
 };
 function defaults(k,ds){
   const t=key(today());
   if(k==="chore")return{title:"",emoji:"🍽️",rot:members().map(m=>m.id),days:[0,1,2,3,4,5,6],rhythm:"each",slot:"any",mode:"rotate",plan:{},state:"aktiv",start:key(addDays(today(),-dow(today())))};
+  if(k==="meal")return{title:"",emoji:"🍽️",date:ds.date||t,ing:"",by:ds.who||""};
+  if(k==="famgoal")return{title:"",emoji:"🎢",target:priceFor(14)*Math.max(1,members().filter(m=>m.kind==="kid").length)};
   if(k==="reward")return{title:"",emoji:"🎁",price:priceFor(2),state:"active"};
   if(k==="wish")return{title:"",emoji:"🎁",by:UI.shopper||(kidOpts()[0]||[])[0]||"",state:"wish",price:0};
   if(k==="routine"){const kids=members().filter(m=>m.kind==="kid").map(m=>m.id);return{name:"",emoji:"🌅",slot:"morgen",rot:kids.length?kids:members().map(m=>m.id)}}
@@ -844,6 +973,7 @@ function openForm(k,id,ds={}){
   const base=id?S[COLMAP[k]].get(id):null;
   F={k,id:id||null,d:base?JSON.parse(JSON.stringify(base)):defaults(k,ds),confirm:false};
   if(k==="chore"&&!(F.d.slots&&F.d.slots.length))F.d.slots=[F.d.slot||"any"];
+  if(k==="meal"&&Array.isArray(F.d.ing))F.d.ing=F.d.ing.join("\n");
   renderSheet(true);
 }
 function closeSheet(){F=null;$("#sheetRoot").innerHTML="";if(UI.backTo){const r=UI.backTo;UI.backTo=null;if(S.routines.get(r))openForm("routine",r)}}
@@ -851,8 +981,11 @@ function renderSheet(first){
   if(!F)return;
   if(F.k==="itemmenu")return renderItemMenu();
   if(F.k==="redeemask")return renderRedeem();
+  if(F.k==="review")return renderReview();
+  if(F.k==="holiday")return renderHoliday();
+  if(F.k==="setpin")return renderSetPin();
   if(F.k==="catalog"){const sc=$("#sheetRoot .sheet"),top=sc?sc.scrollTop:0;renderCatalog();const ns=$("#sheetRoot .sheet");if(ns)ns.scrollTop=top;return}
-  if(F.k==="unlock"){const l=allLists().find(x=>x.id===F.id);if(!l)return closeSheet();$("#sheetRoot").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" style="max-width:420px"><h2>🔒 ${esc(l.name)}<span class="sp"></span><button class="more" data-act="close" aria-label="Schließen">✕</button></h2><div class="pinshow">${[0,1,2,3].map(i=>`<i class="${i<F.pin.length?"on":""}"></i>`).join("")}</div><div class="pinpad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="pinkey" data-v="${n}">${n}</button>`).join("")}<span></span><button data-act="pinkey" data-v="0">0</button><button data-act="pinkey" data-v="back" aria-label="Löschen">⌫</button></div></div></div>`;return}
+  if(F.k==="unlock"){const l=F.id==="__parent"?{name:"Eltern-Bereich"}:allLists().find(x=>x.id===F.id);if(!l)return closeSheet();$("#sheetRoot").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" style="max-width:420px"><h2>🔒 ${esc(l.name)}<span class="sp"></span><button class="more" data-act="close" aria-label="Schließen">✕</button></h2><div class="pinshow">${[0,1,2,3].map(i=>`<i class="${i<F.pin.length?"on":""}"></i>`).join("")}</div><div class="pinpad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="pinkey" data-v="${n}">${n}</button>`).join("")}<span></span><button data-act="pinkey" data-v="0">0</button><button data-act="pinkey" data-v="back" aria-label="Löschen">⌫</button></div></div></div>`;return}
   if(F.k==="shopmenu"){const i=S.shopping.get(F.id);if(!i)return closeSheet();const cd=i.dept||classify(i.text).dept;$("#sheetRoot").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true"><h2>${esc(i.text)}<span class="sp"></span><button class="more" data-act="close" aria-label="Schließen">✕</button></h2><div class="fld"><div class="lb">In welche Abteilung?</div><div class="chips">${DEPTS.map(d=>`<button class="chip ${cd===d[0]?"on":""}" data-act="setdept" data-v="${d[0]}">${d[1]} ${esc(d[2])}</button>`).join("")}</div></div></div></div>`;return}
   const sp=SPECS[F.k], d=F.d;
   let h=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${sp.title}"><h2>${F.id?"✎ "+sp.title+" bearbeiten":"＋ "+sp.nw}<span class="sp"></span><button class="more" data-act="close" aria-label="Schließen">✕</button></h2>`;
@@ -871,6 +1004,9 @@ function renderSheet(first){
     else if(type==="tpl"){if(F.id){h+=`</div>`;continue}h+=`<div class="lb">${label}</div><div class="chips">${LIST_TPL.map((t,i)=>`<button class="chip ${F.tpl===i?"on":""}" data-act="listtpl" data-i="${i}">${t[0]} ${esc(t[1])}</button>`).join("")}</div>`}
     else if(type==="pin"){const has=!!d.pin&&!d.pinRemove;h+=`<div class="lb">${label}</div><div class="chips" style="margin-bottom:8px"><button class="chip ${has||d.pinWant||d.pinNew?"":"on"}" data-act="pinoff">Ohne PIN</button><button class="chip ${has||d.pinNew||d.pinWant?"on":""}" data-act="pinon">🔒 Mit PIN</button></div>${(d.pinWant||(has&&d.pinChange))?`<input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="f_pinNew" data-f="pinNew" value="${esc(d.pinNew||"")}" placeholder="4 Ziffern" autocomplete="off">`:""}${has&&!d.pinChange?`<p class="muted" style="font-weight:700;margin:6px 0 0">PIN ist gesetzt. <button class="chip" data-act="pinchange" style="min-height:40px">PIN ändern</button></p>`:""}<p class="muted" style="font-weight:700;margin:6px 0 0">Schützt vor neugierigen Kinderaugen. Ist kein Tresor: Erwachsene mit Zugang zum Board könnten die Daten technisch trotzdem auslesen.</p>`}
     else if(type==="slot")h+=`<div class="lb">${label}</div><div class="chips">${SLOTS.map(x=>`<button class="chip ${(d[fk]||"any")===x[0]?"on":""}" data-act="fset" data-f="${fk}" data-v="${x[0]}">${x[1]} ${esc(x[2])}</button>`).join("")}</div>`;
+    else if(type==="textarea")h+=`<label for="f_${fk}">${label}</label><textarea id="f_${fk}" data-f="${fk}" rows="5" placeholder="z. B. Nudeln\nTomatensoße\nParmesan">${esc(d[fk]||"")}</textarea>`;
+    else if(type==="dish"){const ds=dishList();h+=`<div class="lb">${label}</div><div class="chips dishes">${ds.map(x=>`<button class="chip ${norm(d.title||"")===norm(x[1])?"on":""}" data-act="pickdish" data-v="${esc(x[1])}">${x[0]} ${esc(x[1])}</button>`).join("")}</div>`}
+    else if(type==="price"&&F.k==="famgoal"){const nk=Math.max(1,members().filter(m=>m.kind==="kid").length);h+=`<label for="f_${fk}">${label}</label><input type="number" inputmode="numeric" min="1" id="f_${fk}" data-f="${fk}" value="${esc(d[fk]||"")}" style="max-width:160px"><div class="chips" style="margin-top:8px">${[7,14,21,30].map(x=>{const v=priceFor(x)*nk;return `<button class="chip ${Number(d[fk])===v?"on":""}" data-act="fset" data-f="${fk}" data-v="${v}">⭐ ${v} <small style="opacity:.75;margin-left:4px">≈ ${dayLabel(x)}</small></button>`}).join("")}</div><p class="muted" style="font-weight:700;margin:6px 0 0">„≈ 2 Wochen“ heißt: so lange, wenn alle Kinder ihre Aufgaben schaffen. Vom Konto wird dabei nichts abgezogen.</p>`}
     else if(type==="price"){const sug=[0.5,1,2,4,7,14];h+=`<label for="f_${fk}">${label}</label><input type="number" inputmode="numeric" min="1" id="f_${fk}" data-f="${fk}" value="${esc(d[fk]||"")}" style="max-width:160px"><div class="chips" style="margin-top:8px">${sug.map(x=>{const v=priceFor(x);return `<button class="chip ${Number(d[fk])===v?"on":""}" data-act="fset" data-f="${fk}" data-v="${v}">⭐ ${v} <small style="opacity:.75;margin-left:4px">≈ ${dayLabel(x)}</small></button>`}).join("")}</div><p class="muted" style="font-weight:700;margin:6px 0 0">„≈ 1 Tag“ heißt: so viele Sterne, wie ein Kind an einem Tag mit allen Aufgaben sammelt (zurzeit etwa ${Math.round(dailyRef())}).</p>`}
     else if(type==="slots")h+=`<div class="lb">${label}</div><div class="chips">${SLOTS.map(x=>`<button class="chip ${(d.slots||[]).includes(x[0])?"on":""}" data-act="slottog" data-v="${x[0]}">${x[1]} ${esc(x[2])}</button>`).join("")}</div>${(d.slots||[]).length>1?`<p class="muted" style="font-weight:700;margin:6px 0 0">Erscheint ${d.slots.length}× am Tag und wird jedes Mal einzeln abgehakt.</p>`:""}`;
     else if(type==="steps")h+=`<div class="lb">${label}</div>`+routineSteps(d);
@@ -933,8 +1069,11 @@ function saveForm(){
   }
   if((F.k==="event"||F.k==="ride")&&d.end&&(!d.time||toMin(d.end)<=toMin(d.time))){toast(d.time?"Das Ende liegt vor dem Beginn.":"Bitte auch einen Beginn eintragen.");return}
   if((F.k==="task")&&!d.who){toast("Bitte eine Person wählen.");return}
+  if(F.k==="meal"&&!d.date){toast("Bitte einen Tag wählen.");return}
   const col=COLMAP[F.k];
-  const id=F.id||uid(); if(!F.id)d.created=Date.now();
+  const id=F.k==="meal"?d.date:F.k==="famgoal"?"famgoal":(F.id||uid()); if(!F.id)d.created=Date.now();
+  if(F.k==="meal"){d.ing=String(d.ing||"").split(/\n|,|;/).map(x=>x.trim()).filter(Boolean).slice(0,30);if(F.id&&F.id!==d.date)del("meals",F.id);learnDish(d)}
+  if(F.k==="famgoal"){d.target=Math.round(Number(d.target)||0);if(d.target<1){toast("Bitte eine Zahl an Sternen eingeben.");return}if(!F.id)d.base=famTotal()}
   if(F.k==="list"){
     if(d.pinWant||d.pinChange){if(!/^\d{4}$/.test(d.pinNew||"")){toast("Bitte eine PIN aus 4 Ziffern eingeben.");return}d.pin=pinHash(id,d.pinNew)}
     if(d.pinRemove)d.pin="";
@@ -981,7 +1120,7 @@ async function exportIcs(){
   const stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
   const add=(id,title,date,time,rr,desc,endT)=>{L.push("BEGIN:VEVENT","UID:"+id+"@leeway-familienboard","DTSTAMP:"+stamp);if(time){L.push("DTSTART:"+fmtD(date)+"T"+time.replace(":","")+"00");const sm=toMin(time),em=endT&&toMin(endT)>sm?toMin(endT):Math.min(sm+60,1439);L.push("DTEND:"+fmtD(date)+"T"+fromMin(em).replace(":","")+"00")}else{L.push("DTSTART;VALUE=DATE:"+fmtD(date));L.push("DTEND;VALUE=DATE:"+key(addDays(parse(date),1)).replace(/-/g,""))}L.push("SUMMARY:"+escI(title));if(desc)L.push("DESCRIPTION:"+escI(desc));if(rr)L.push("RRULE:"+rr);L.push("END:VEVENT")};
   for(const e of list("events"))add(e.id,(e.emoji||"")+" "+e.title,e.date,e.time,e.repeat==="weekly"?"FREQ=WEEKLY":e.repeat==="yearly"?"FREQ=YEARLY":"",(e.who||[]).map(member).filter(Boolean).map(m=>m.name).join(", "),e.end);
-  for(const r of list("rides")){const drv=member(r.driver);add(r.id,"🚗 "+r.title,r.date,r.time,r.repeat==="weekly"?"FREQ=WEEKLY":"",[(r.kids||[]).map(member).filter(Boolean).map(m=>m.name).join(", "),drv?"Fahrer: "+drv.name:"Fahrer offen",r.place].filter(Boolean).join(" · "),r.end)}
+  for(const r of ridesL()){const drv=member(r.driver);add(r.id,"🚗 "+r.title,r.date,r.time,r.repeat==="weekly"?"FREQ=WEEKLY":"",[(r.kids||[]).map(member).filter(Boolean).map(m=>m.name).join(", "),drv?"Fahrer: "+drv.name:"Fahrer offen",r.place].filter(Boolean).join(" · "),r.end)}
   L.push("END:VCALENDAR"); const data=L.join("\r\n");
   try{const url=URL.createObjectURL(new Blob([data],{type:"text/calendar;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="familienkalender.ics";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);toast("Kalenderdatei bereit")}catch(e){toast("Herunterladen nicht möglich")}
 }
@@ -1000,14 +1139,17 @@ document.addEventListener("click",e=>{
   const el=e.target.closest("[data-act]"); if(!el)return;
   const a=el.dataset.act, ds=el.dataset; lastAct=Date.now();
   if(a==="scrim"&&e.target!==el)return;
+  {const PROT={pref:1,mod:1,rewardtpl:1,redeemdone:1,redeemundo:1,wishdel:1,pinclear:1,holiday:1,famgoaldone:1};
+   const pn=(a==="new"||a==="edit")&&(ds.k==="reward"||ds.k==="famgoal");
+   if((PROT[a]||pn||(a==="setpinstart"&&parentPinSet()))&&!guard(el))return;}
   switch(a){
     case "tab":UNL.clear();UI.tab=ds.v;try{localStorage.setItem("leeway-tab",ds.v)}catch(_){}try{history.replaceState(null,"","#"+ds.v)}catch(_){}render();scrollTo(0,0);break;
     case "day":UI.dayOff=ds.v==="0"?0:UI.dayOff+Number(ds.v);render();break;
     case "toggle":{
       try{document.activeElement&&document.activeElement.blur()}catch(_){}
       JUST[ds.t+ds.id+ds.m]=Date.now();if(prefs().hideDone)setTimeout(scheduleRender,1300);
-      if(ds.t==="c"){const k=ds.id+"_"+ds.date,o=S.occ.get(k)||{ref:ds.id,date:ds.date},c=S.chores.get(ds.id.split("@")[0]);if(!c)break;const db={...choreDoneBy(o)};const now=!db[ds.m];if(now)db[ds.m]=true;else delete db[ds.m];const sl1=ds.id.includes("@")?ds.id.split("@")[1]:null;const as=choreAssignees(c,parse(ds.date),false,sl1);put("occ",k,{...o,ref:ds.id,date:ds.date,doneBy:db,done:as.length>0&&as.every(x=>db[x]),by:""});addStars(ds.m,now?1:-1);if(now){burst(e.clientX,e.clientY,"⭐");pruneOcc()}}
-      else{const x=S.tasks.get(ds.id);if(!x)break;const done=!x.done;put("tasks",x.id,{...x,done,doneOn:done?key(today()):""});addStars(x.who,done?1:-1);if(done)burst(e.clientX,e.clientY,"⭐")}
+      if(ds.t==="c"){const k=ds.id+"_"+ds.date,o=S.occ.get(k)||{ref:ds.id,date:ds.date},c=S.chores.get(ds.id.split("@")[0]);if(!c)break;const db={...choreDoneBy(o)};const now=!db[ds.m];if(now)db[ds.m]=true;else delete db[ds.m];const sl1=ds.id.includes("@")?ds.id.split("@")[1]:null;const as=choreAssignees(c,parse(ds.date),false,sl1);put("occ",k,{...o,ref:ds.id,date:ds.date,doneBy:db,done:as.length>0&&as.every(x=>db[x]),by:""});addStars(ds.m,now?1:-1);if(now&&prefs().tts)say("Super, "+c.title+" geschafft!");if(now){burst(e.clientX,e.clientY,modOn("stars")?"⭐":"✨");pruneOcc()}}
+      else{const x=S.tasks.get(ds.id);if(!x)break;const done=!x.done;put("tasks",x.id,{...x,done,doneOn:done?key(today()):""});addStars(x.who,done?1:-1);if(done&&prefs().tts)say("Super, "+x.title+" geschafft!");if(done)burst(e.clientX,e.clientY,modOn("stars")?"⭐":"✨")}
       break}
     case "itemmenu":F={k:"itemmenu",t:ds.t,id:ds.t==="c"?ds.id.split("@")[0]:ds.id,date:ds.date,m:ds.m};renderSheet();break;
     case "override":{const k=F.id+"_"+F.date,o=S.occ.get(k)||{ref:F.id,date:F.date,done:false},c=S.chores.get(F.id);if(!c)break;
@@ -1044,12 +1186,35 @@ document.addEventListener("click",e=>{
     case "redeem":{const r=S.rewards.get(F.id),m=member(F.m);if(!r||!m)break;if(balance(m.id)<r.price){toast("Dafür reichen die Sterne noch nicht.");break}
       put("redeem",uid(),{reward:r.id,title:r.title,emoji:r.emoji||"🎁",price:r.price,mid:m.id,at:Date.now(),state:"open"});addStars(m.id,0,r.price);
       const w=walletOf(m.id);if(w.goal===r.id)put("stats","w_"+m.id,{...walletOf(m.id),goal:""});
-      burst(innerWidth/2,innerHeight/2,"🎉");toast("Eingelöst! Mama oder Papa sind informiert.");closeSheet();break}
+      burst(innerWidth/2,innerHeight/2,"🎉");toast("Eingelöst! Mama oder Papa sind informiert.");closeSheet();if(modOn("meals")&&/essen|gericht|kochen/i.test(r.title)){const md=nextFreeMealDay(),mid=m.id;setTimeout(()=>{openForm("meal",null,{date:md,who:mid});toast("Such dir dein Lieblingsessen aus 😋")},350)}break}
     case "redeemdone":{const x=S.redeem.get(ds.id);if(x)put("redeem",x.id,{...x,state:"done",doneAt:Date.now()});toast("Erfüllt ✓");break}
     case "redeemundo":{const x=S.redeem.get(ds.id);if(x){addStars(x.mid,0,-x.price);del("redeem",x.id);toast("Sterne zurückgegeben")}break}
     case "setgoal":{const w=walletOf(UI.shopper),on=w.goal===ds.id;put("stats","w_"+UI.shopper,{...w,goal:on?"":ds.id});toast(on?"Sparziel entfernt":"Neues Sparziel gewählt 🎯");break}
     case "rewardtpl":{for(const t of REWARD_TPL)put("rewards",uid(),{title:t[1],emoji:t[0],price:priceFor(t[2]),state:"active",created:Date.now()});toast("Vorschläge im Laden");break}
     case "wishdel":{const r=S.rewards.get(ds.id);if(r){del("rewards",r.id);toast("Wunsch entfernt")}break}
+    case "mod":{const on=!modOn(ds.v);setPref("mod_"+ds.v,on);const M=MODS.find(x=>x[0]===ds.v);toast(M[1]+" "+M[2]+(on?" eingeschaltet":" ausgeblendet. Eure Daten bleiben gespeichert."));break}
+    case "plock":UNL.delete("__parent");render();toast("Eltern-Bereich gesperrt");break;
+    case "setpinstart":F={k:"setpin",pin:"",first:null};renderSheet();break;
+    case "pinkey2":{if(!F||F.k!=="setpin")break;if(ds.v==="back")F.pin=F.pin.slice(0,-1);else if(F.pin.length<4)F.pin+=ds.v;
+      if(F.pin.length===4){if(!F.first){F.first=F.pin;F.pin="";renderSheet();break}if(F.first===F.pin){setPref("parentPin",pinHash("parent",F.pin));UNL.add("__parent");closeSheet();toast("Eltern-PIN gespeichert 🔒");break}F.first=null;F.pin="";renderSheet();toast("Die PINs waren verschieden. Bitte neu eingeben.");break}
+      renderSheet();break}
+    case "pinclear":setPref("parentPin","");toast("Eltern-PIN entfernt");break;
+    case "speak":say(ds.v);break;
+    case "speakcol":{const col=el.closest(".col"),m=member(ds.m);if(!col||!m)break;const ts=[...col.querySelectorAll(".item:not(.done) .tx")].map(x=>(x.firstChild&&x.firstChild.textContent||"").trim()).filter(Boolean);say(ts.length?m.name+", das ist jetzt dran: "+ts.join(". ")+".":m.name+", gerade ist nichts zu tun.");break}
+    case "review":F={k:"review"};renderSheet();break;
+    case "gotab":{closeSheet();if(ds.w)UI.mealWk=Number(ds.w);UNL.clear();UI.tab=ds.v;try{history.replaceState(null,"","#"+ds.v)}catch(_){}render();scrollTo(0,0);break}
+    case "mealwk":UI.mealWk=ds.v==="0"?0:(UI.mealWk||0)+Number(ds.v);render();break;
+    case "meal":{if(S.meals.get(ds.date))openForm("meal",ds.date);else openForm("meal",null,{date:ds.date});break}
+    case "pickdish":{const x=dishList().find(y=>y[1]===ds.v);if(!x)break;const same=norm(F.d.title||"")===norm(x[1]);F.d.title=x[1];F.d.emoji=x[0];if(!String(F.d.ing||"").trim()||!same)F.d.ing=x[2].join("\n");renderSheet();break}
+    case "mealshop":{const mon=mealMon();mealsToShop([0,1,2,3,4,5,6].map(i=>key(addDays(mon,i))));break}
+    case "mealshop1":mealsToShop([ds.id]);break;
+    case "famgoaldone":del("stats","famgoal");toast("Familienziel erfüllt 🎉 Ihr könnt ein neues festlegen.");break;
+    case "holiday":openHoliday();break;
+    case "holc":{const o=new Set(F.d.off||[]);o.has(ds.id)?o.delete(ds.id):o.add(ds.id);F.d.off=[...o];renderSheet();break}
+    case "holr":{const st=list("chores").filter(c=>c.routine===ds.id).map(c=>c.id),o=new Set(F.d.off||[]),all=st.every(x=>o.has(x));st.forEach(x=>all?o.delete(x):o.add(x));F.d.off=[...o];renderSheet();break}
+    case "holdur":{const f=F.d.from?parse(F.d.from):today();F.d.to=key(addDays(f,Number(ds.v)-1));renderSheet();break}
+    case "holsave":{const d=F.d;if(!d.from||!d.to||d.to<d.from){toast("Bitte Anfang und Ende prüfen.");break}if(!(d.off||[]).length){toast("Bitte mindestens eine Aufgabe auswählen.");break}put("stats","holiday",{label:String(d.label||"Ferien").trim().slice(0,40)||"Ferien",from:d.from,to:d.to,off:d.off});toast("🏖️ Ferien gespeichert");closeSheet();break}
+    case "holend":del("stats","holiday");toast("Ferien beendet. Alles läuft wieder normal.");closeSheet();break;
     case "showpaused":UI.showPaused=!UI.showPaused;render();break;
     case "allday":UI.allDay=!UI.allDay;try{localStorage.setItem("leeway-allday",UI.allDay?"1":"0")}catch(_){}render();break;
     case "plantog":{const i=Number(ds.v),pl=F.d.plan=F.d.plan||{},arr=pl[i]=(pl[i]||[]).slice();const j=arr.indexOf(ds.m);j>=0?arr.splice(j,1):arr.push(ds.m);pl[i]=arr;renderSheet();break}
@@ -1071,7 +1236,7 @@ document.addEventListener("click",e=>{
     case "lock":UNL.clear();render();toast("Gesperrt");break;
     case "unlock":F={k:"unlock",id:ds.id,pin:""};renderSheet();break;
     case "pinkey":{if(!F||F.k!=="unlock")break;if(ds.v==="back")F.pin=F.pin.slice(0,-1);else if(F.pin.length<4)F.pin+=ds.v;
-      if(F.pin.length===4){const l=allLists().find(x=>x.id===F.id);if(l&&pinHash(l.id,F.pin)===l.pin){UNL.add(l.id);closeSheet();render();toast("Entsperrt");break}F.pin="";renderSheet();const p=$("#sheetRoot .pinshow");if(p)p.classList.add("shake");toast("Falsche PIN");break}
+      if(F.pin.length===4){const uid0=F.id,l=allLists().find(x=>x.id===uid0);const ok=uid0==="__parent"?pinHash("parent",F.pin)===prefs().parentPin:(l&&pinHash(l.id,F.pin)===l.pin);if(ok){UNL.add(uid0);closeSheet();render();toast("Entsperrt");if(uid0==="__parent"&&PEND){const pd=PEND;PEND=null;replay(pd)}break}F.pin="";renderSheet();const p=$("#sheetRoot .pinshow");if(p)p.classList.add("shake");toast("Falsche PIN");break}
       renderSheet();break}
     case "dur":{const s0=toMin(F.d.time);if(s0==null){toast("Bitte zuerst den Beginn wählen.");break}F.d.end=fromMin(s0+Number(ds.v));renderSheet();break}
     case "quickshop":addShop(ds.v);break;
@@ -1093,7 +1258,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{const f=e.target.dataset&&e.target.dataset.f;if(F&&f&&$("#sheetRoot").contains(e.target)){F.d[f]=e.target.value;if(e.target.type==="date"||e.target.type==="time")renderSheet()}});
 document.addEventListener("submit",e=>{if(e.target.id==="loginForm"){e.preventDefault();doLogin();return}if(e.target.id==="shopForm"){e.preventDefault();const i=$("#shopInput");addShop(i.value);i.value="";i.focus()}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&F)closeSheet();else if(F&&F.k==="unlock"&&/^[0-9]$|^Backspace$/.test(e.key)){const b=$(`#sheetRoot [data-v="${e.key==="Backspace"?"back":e.key}"]`);if(b)b.click()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&F)closeSheet();else if(F&&(F.k==="unlock"||F.k==="setpin")&&/^[0-9]$|^Backspace$/.test(e.key)){const b=$(`#sheetRoot [data-v="${e.key==="Backspace"?"back":e.key}"]`);if(b)b.click()}});
 
 /* ---------- Uhr & Tageswechsel ---------- */
 let lastDay=key(today()), lastMin=-1;
