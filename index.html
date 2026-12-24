@@ -191,6 +191,9 @@ h2.sec .sp{flex:1}
 .item.fading{animation:fadeout 1.2s ease forwards}
 @keyframes fadeout{0%,55%{opacity:1}100%{opacity:.25}}
 .donebtn{width:100%;text-align:left}
+.ppick{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.ppick.set{margin:10px 0 0}
+.pp{display:flex;align-items:center;gap:6px;min-height:46px;padding:0 14px;border-radius:24px;border:2px solid var(--line);background:var(--surface);font-weight:800;font-size:16px}
+.pp .e{font-size:22px}.pp.on{border-color:var(--pc,var(--accent));background:color-mix(in srgb,var(--pc,var(--accent)) 22%,var(--surface))}
 .fld textarea{width:100%;min-height:130px;border-radius:14px;border:2px solid var(--line);background:var(--surface2);color:var(--ink);padding:10px 14px;font:inherit;font-size:18px;font-weight:700;resize:vertical}
 .fld input[type=number]{min-height:var(--tap);border-radius:14px;border:2px solid var(--line);background:var(--surface2);padding:0 14px;font-size:19px;font-weight:700}
 .chips.dishes{max-height:190px;overflow:auto}
@@ -507,9 +510,11 @@ function viewHeute(){
   h+=`<h2 class="sec">✅ Wer macht was<span class="sp"></span>${prefs().hideDone&&!UI.sortMode?`<button class="btn soft small" data-act="showdone">${UI.showDone?"🙈 Erledigte ausblenden":"✓ Erledigte anzeigen"}</button>`:""}${isToday&&!UI.sortMode?`<button class="btn soft small" data-act="allday">${UI.allDay?"⏱️ Nur was jetzt dran ist":"👀 Ganzen Tag zeigen"}</button>`:""}<button class="btn ${UI.sortMode?"":"soft"} small" data-act="sortmode">${UI.sortMode?"✓ Fertig sortiert":"↕️ Reihenfolge"}</button></h2>`;
   if(UI.sortMode)h+=`<p class="muted" style="margin:-4px 0 10px;font-weight:700">Mit ▲▼ die Reihenfolge ändern. Sie gilt ab sofort jeden Tag. Einmalige Aufgaben bleiben, wo sie sind.</p>`;
   if(focus)h+=`<p class="muted" style="margin:-4px 0 10px;font-weight:700">Gerade: ${SLOT[cs][1]} ${SLOT[cs][2]}. Was später dran ist, erscheint zur richtigen Zeit.</p>`;
+  {const sel=devPeople();if(isPhone()||sel.length)h+=personPicker("heute")+(sel.length&&!isPhone()?`<p class="muted" style="margin:-4px 0 10px;font-weight:700">Auf diesem Gerät sind nur ausgewählte Personen zu sehen.</p>`:"")}
   h+=`<div class="board">`;
   const itemHtml=(i,m)=>`<div class="item ${i.done?"done":""} ${i.done&&prefs().hideDone&&!UI.showDone?"fading":""}">${prefs().tts?`<button class="ic" data-act="speak" data-v="${esc(i.title)}" aria-label="Vorlesen: ${esc(i.title)}">${esc(i.emoji)}</button>`:`<button class="ic" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-hidden="true" tabindex="-1">${esc(i.emoji)}</button>`}<button class="tx" style="text-align:left" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}">${esc(i.title)}${i.sub?`<small>${esc(i.sub)}</small>`:""}</button><button class="check" data-act="toggle" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-label="${i.done?"Rückgängig":"Erledigt"}">${i.done?"✓":""}</button><button class="more" data-act="itemmenu" data-t="${i.t}" data-id="${esc(i.id)}" data-m="${esc(m.id)}" data-date="${dk}" aria-label="Mehr">⋯</button></div>`;
-  for(const m of ms){
+  const selP=devPeople();
+  for(const m of (selP.length?ms.filter(x=>selP.includes(x.id)):ms)){
     const its=[];
     for(const c of list("chores")) if(choreDue(c,d)){const o=occ(c.id,d),ss=choreSlots(c);for(const sl of ss){const s1=ss.length>1?sl:null;if(!choreAssignees(c,d,false,s1).includes(m.id))continue;const base=choreBase(c,d,s1);const swapped=o&&((o.who===m.id&&!base.includes(m.id))||(o.swap&&Object.values(o.swap).includes(m.id)&&!base.includes(m.id)));const ref=s1?c.id+"@"+sl:c.id;its.push({t:"c",id:ref,emoji:c.emoji,title:c.title,slot:sl,rank:sortKey(c,sl),created:c.created||0,done:!!choreDoneBy(S.occ.get(ref+"_"+dk))[m.id],sub:swapped?"übernommen":""})}}
     for(const x of list("tasks")) if(x.who===m.id&&(x.date===dk||(isToday&&x.date<dk&&!x.done)))its.push({t:"t",id:x.id,emoji:x.emoji||"📝",title:x.title,slot:x.date<dk?"any":(x.slot||"any"),rank:x.date<dk?0:autoRank(x.title,x.slot||"any")+.5,created:x.created||0,done:!!x.done,sub:x.date<dk?"seit "+shortDate(parse(x.date)):""});
@@ -685,6 +690,12 @@ const favs=()=>{const p=S.stats.get("prefs");return p&&Array.isArray(p.favBlocks
 const prefs=()=>S.stats.get("prefs")||{};
 const setPref=(k,v)=>put("stats","prefs",{...prefs(),[k]:v});
 const JUST={};
+// Ansicht pro Gerät (nur in diesem Browser gespeichert, ändert nichts für die anderen)
+let DEV={};try{DEV=JSON.parse(localStorage.getItem("leeway-dev")||"{}")||{}}catch(e){DEV={}}
+const saveDev=()=>{try{localStorage.setItem("leeway-dev",JSON.stringify(DEV))}catch(e){}};
+const isPhone=()=>matchMedia("(max-width:700px)").matches;
+const devPeople=()=>(DEV.people||[]).filter(id=>member(id));
+function personPicker(where){const sel=devPeople();return `<div class="ppick ${where}" role="group" aria-label="Wessen Aufgaben anzeigen?"><button class="pp ${sel.length?"":"on"}" data-act="devp" data-v="">👪 Alle</button>${members().map(m=>`<button class="pp ${sel.includes(m.id)?"on":""}" style="--pc:${esc(m.color)}" data-act="devp" data-v="${esc(m.id)}"><span class="e">${esc(m.emoji)}</span>${esc(m.name)}</button>`).join("")}</div>`}
 // Bereiche, die nicht jede Familie braucht: erst sichtbar, wenn eingeschaltet
 const MODS=[["meals","🍽️","Essensplan","Gerichte für die Woche planen, Zutaten per Tipp auf die Einkaufsliste."],["rides","🚗","Fahrten","Fahrdienste mit Fahrer-Einteilung, auch im Kalender."],["stars","⭐","Sterne & Belohnungen","Für erledigte Aufgaben gibt es Sterne, die im Sterne-Laden eingelöst werden. Mit Familienziel."]];
 function modOn(k){const v=prefs()["mod_"+k];if(typeof v==="boolean")return v;if(k==="rides")return S.rides.size>0;if(k==="stars")return false;return true}
@@ -774,6 +785,7 @@ function viewFamilie(){
   const row=(t,sub,ctl)=>`<div class="setrow"><span><b>${t}</b><small class="muted">${sub}</small></span>${ctl}</div>`;
   h+=`<h2 class="sec">⚙️ Einstellungen${parentPinSet()&&UNL.has("__parent")?`<span class="sp"></span><button class="btn soft small" data-act="plock">🔒 Eltern-Bereich sperren</button>`:""}</h2><div class="card setcard"><div class="lb">Bereiche</div>`;
   h+=MODS.map(([k,e,t,sub])=>row(e+" "+t,sub,sw(modOn(k),"mod",k))).join("");
+  h+=`<div class="lb" style="margin-top:14px">📱 Nur auf diesem Gerät</div><div class="setrow" style="display:block"><span><b>Wessen Aufgaben zeigt „Heute“?</b><small class="muted">Zum Beispiel auf dem Handy eines Kindes nur seine eigenen. Gilt nur für dieses Gerät, die anderen sehen weiter alle.</small></span>${personPicker("set")}</div>`;
   h+=`<div class="lb" style="margin-top:14px">Anzeige</div>`;
   h+=row("🔊 Vorlesen","Tippt ein Kind bei „Heute“ auf das Bild einer Aufgabe, liest das Tablet sie vor. 🔊 am Namen liest alles vor, was gerade dran ist.",sw(!!P.tts,"pref","tts"));
   h+=row("✓ Erledigte Aufgaben ausblenden","Abgehakte Aufgaben verschwinden bei „Heute“ kurz nach dem Abhaken. Oben holt „✓ Erledigte anzeigen“ sie zurück.",sw(!!P.hideDone,"pref","hideDone"));
@@ -1215,6 +1227,7 @@ document.addEventListener("click",e=>{
     case "holdur":{const f=F.d.from?parse(F.d.from):today();F.d.to=key(addDays(f,Number(ds.v)-1));renderSheet();break}
     case "holsave":{const d=F.d;if(!d.from||!d.to||d.to<d.from){toast("Bitte Anfang und Ende prüfen.");break}if(!(d.off||[]).length){toast("Bitte mindestens eine Aufgabe auswählen.");break}put("stats","holiday",{label:String(d.label||"Ferien").trim().slice(0,40)||"Ferien",from:d.from,to:d.to,off:d.off});toast("🏖️ Ferien gespeichert");closeSheet();break}
     case "holend":del("stats","holiday");toast("Ferien beendet. Alles läuft wieder normal.");closeSheet();break;
+    case "devp":{const sel=devPeople();if(!ds.v)DEV.people=[];else if(!sel.length)DEV.people=[ds.v];else DEV.people=sel.includes(ds.v)?sel.filter(x=>x!==ds.v):[...sel,ds.v];saveDev();render();break}
     case "showpaused":UI.showPaused=!UI.showPaused;render();break;
     case "allday":UI.allDay=!UI.allDay;try{localStorage.setItem("leeway-allday",UI.allDay?"1":"0")}catch(_){}render();break;
     case "plantog":{const i=Number(ds.v),pl=F.d.plan=F.d.plan||{},arr=pl[i]=(pl[i]||[]).slice();const j=arr.indexOf(ds.m);j>=0?arr.splice(j,1):arr.push(ds.m);pl[i]=arr;renderSheet();break}
